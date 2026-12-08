@@ -231,10 +231,10 @@
   </div>
 </div>
 <script>
-  const SUPABASE_URL = "https://supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_jVEJZ_uUTD5rVEe_RXjr8A_srghtj1Z";
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    const SUPABASE_URL = "https://lizpeqtrcolscqahrkrvsupabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_jVEJZ_uUTD5vFe-RxjrBA_srghtj1Z";
+  const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  
   const categories = [
     { name: "Hospitals & Clinics", icon: "🏥", sub: ["Multi-Specialty Hospital", "General Physician", "Dental Clinic", "Eye Clinic", "Diagnostic Lab", "Physiotherapy"], extraLabel: "Patient Age & Symptoms", extraPlaceholder: "e.g. 34 yrs, Toothache / Fever" },
     { name: "Nutritionists & Dietitians", icon: "🥗", sub: ["Weight Loss / Gain", "PCOS / Thyroid / Diabetes Diet", "Sports Nutrition", "Pediatric / Pregnancy Diet"], extraLabel: "Health Goal & Food Preference", extraPlaceholder: "e.g. Weight loss, Pure Veg" },
@@ -398,6 +398,7 @@
 
   loadBusinesses();
 
+  if (window.THREE) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
   const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("bg-canvas"), alpha: true, antialias: true });
@@ -415,6 +416,7 @@
     renderer.render(scene, camera);
   }
   animate();
+  }
 </script>
 </body>
 </html>

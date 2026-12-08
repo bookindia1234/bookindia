@@ -252,7 +252,7 @@
   </div>
 </div>
 <script>
-  const SUPABASE_URL = "https://supabase.co";
+  const SUPABASE_URL = "https://lizpeqtrcolscqahrkrvsupabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_jVEJZ_uUTD5vFe-RxjrBA_srghtj1Z";
   const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
@@ -302,7 +302,7 @@
     document.getElementById("loc-hint").innerText = "Detecting your nearby area...";
     navigator.geolocation.getCurrentPosition(async (pos) => {
       try {
-        const res = await fetch(`https://openstreetmap.org{pos.coords.latitude}&lon=${pos.coords.longitude}`);
+        const res = await fetch("https://openstreetmap.org" + "/reverse?format=json&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude);
         const data = await res.json();
         const pin = data.address.postcode || data.address.city || data.address.state || "";
         document.getElementById("loc-input").value = pin;
@@ -373,21 +373,21 @@
 
     alert(`Appointment sent directly to ${bizName}! Opening WhatsApp...`);
     const msg = encodeURIComponent(`Hello ${bizName}, new appointment via BookIndia 3D:\nPatient/Client: ${payload.customer_name} (${payload.customer_phone})\nService: ${payload.sub_specialty} (${payload.service_mode})\nDate & Time: ${payload.appointment_date} at ${payload.time_slot}\nDetails: ${payload.extra_details}`);
-    window.open(`https://wa.me{bizPhone}?text=${msg}`, "_blank");
+            window.open("https://wa.me" + bizPhone + "?text=" + msg, "_blank");
     closeModal("booking-modal");
   }
 
-  async function autoFillBizCity(pin) {
+    async function autoFillBizCity(pin) {
     if (pin.length === 6) {
-      const res = await fetch(`https://postalpincode.in{pin}`);
+      const res = await fetch("https://postalpincode.in" + "/pincode/" + pin);
       const data = await res.json();
       if (data[0].Status === "Success") {
         document.getElementById("biz-city").value = data[0].PostOffice[0].District;
         document.getElementById("biz-state").value = data[0].PostOffice[0].State;
       }
     }
-  }
-
+    }    
+  
   async function submitBusiness(e) {
     e.preventDefault();
     const bizData = {

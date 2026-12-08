@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookIndia 3D — Universal Appointment Booking Across India</title>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: radial-gradient(circle at top, #0f172a, #020617); color: #f8fafc; overflow-x: hidden; }
+    #bg-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 6%; backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.08); position: sticky; top: 0; z-index: 20;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .btn {
+      padding: 10px 18px; border-radius: 999px; border: none; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #6366f1); color: white; box-shadow: 0 6px 18px rgba(99,102,241,0.35); }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-outline { background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.15); }
+        .hero { text-align: center; padding: 60px 6% 30px; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin-bottom: 14px; }
+    .hero p { color: #94a3b8; max-width: 600px; margin: 0 auto 26px; font-size: 1.05rem; }
+    .search-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      max-width: 560px; margin: 0 auto 10px; background: rgba(30,41,59,0.7);
+      padding: 10px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(12px);
+    }
+    .search-bar input {
+      flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid #334155; background: #0f172a; color: white; font-size: 0.95rem;
+    }
+    #pin-status { font-size: 0.85rem; color: #38bdf8; min-height: 20px; margin-bottom: 10px; }
+    .section-title { text-align: center; font-size: 1.6rem; margin: 30px 0 20px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px; padding: 0 6% 50px; perspective: 1000px;
+    }
+    .card-3d {
+      background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px; padding: 24px; text-align: center; backdrop-filter: blur(14px);
+      cursor: pointer; transition: transform 0.15s ease, border-color 0.3s, box-shadow 0.3s;
+      transform-style: preserve-3d;
+    }
+    .card-3d:hover { border-color: #38bdf8; box-shadow: 0 18px 36px rgba(56, 189, 248, 0.22); }
+    .card-icon { font-size: 2.4rem; margin-bottom: 10px; }
+    .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .card-sub { font-size: 0.82rem; color: #94a3b8; }
+        .biz-section { padding: 10px 6% 50px; max-width: 1100px; margin: 0 auto; }
+    .biz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+    .biz-card {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .badge-pro { background: #818cf8; color: #020617; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
+    .pricing { padding: 40px 6% 80px; text-align: center; border-top: 1px solid rgba(255,255,255,0.06); }
+    .plans { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 28px; }
+    .plan-card {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px; padding: 28px; width: 310px; text-align: left; backdrop-filter: blur(16px);
+    }
+    .plan-card.pro { border: 2px solid #818cf8; box-shadow: 0 0 30px rgba(129, 140, 248, 0.22); }
+    .price { font-size: 2.1rem; font-weight: 800; margin: 10px 0; color: #38bdf8; }
+    .plan-card ul { list-style: none; margin: 16px 0 22px; color: #cbd5e1; line-height: 1.9; font-size: 0.92rem; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.85);
+      backdrop-filter: blur(8px); z-index: 50; justify-content: center; align-items: center; padding: 14px; overflow-y: auto;
+    }
+    .modal-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 20px;
+      padding: 24px; width: 100%; max-width: 460px; position: relative; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-box h3 { margin-bottom: 14px; color: #38bdf8; }
+    .form-group { margin-bottom: 12px; text-align: left; }
+    .form-group label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #334155; background: #1e293b; color: white; font-size: 0.92rem;
+    }
+    .close-btn { position: absolute; top: 14px; right: 18px; background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<header>
+  <div class="logo">BookIndia 3D</div>
+  <div style="display:flex; gap:10px;">
+    <button class="btn btn-outline" onclick="openBizModal('basic')">+ List Business</button>
+    <a href="#pricing"><button class="btn btn-primary">Plans</button></a>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Book Appointments Anywhere in India</h1>
+  <p>Hospitals, Clinics, Nutritionists, Spas, Gyms, Schools, Real Estate, Studios, Astrology & Lawyers—all in one 3D platform.</p>
+  <div class="search-bar">
+    <input type="text" id="search-pin" maxlength="6" placeholder="Enter 6-Digit PIN Code (e.g. 396230)" oninput="lookupPin(this.value)" />
+    <button class="btn btn-primary" onclick="loadBusinesses()">Search</button>
+  </div>
+  <div id="pin-status">Showing All-India Directory</div>
+</section>
+
+<h2 class="section-title">1. Choose a Category</h2>
+<div class="grid" id="category-grid"></div>
+
+<section class="biz-section" id="directory-section">
+  <h2 class="section-title" id="dir-heading">2. Available Businesses & Specialists</h2>
+  <div class="biz-grid" id="biz-list">
+    <p style="text-align:center; color:#94a3b8; grid-column:1/-1;">Loading businesses across India...</p>
+  </div>
+</section>
+<section class="pricing" id="pricing">
+  <h2>Grow Your Business Across India</h2>
+  <p style="color:#94a3b8; margin-top:6px;">Start with a 30-day free trial. Zero commission on appointments.</p>
+  <div class="plans">
+    <div class="plan-card">
+      <h3>Basic Plan</h3>
+      <div class="price">₹499 <span style="font-size:0.9rem;color:#94a3b8;">/ month</span></div>
+      <ul>
+        <li>✓ Listed in 9-Category All-India Directory</li>
+        <li>✓ Unlimited Customer Appointments</li>
+        <li>✓ 1 Staff / Doctor Calendar</li>
+        <li>✓ Direct WhatsApp Booking Alerts</li>
+      </ul>
+      <button class="btn btn-primary" style="width:100%;" onclick="openBizModal('basic')">Start 30-Day Free Trial</button>
+    </div>
+    <div class="plan-card pro">
+      <span class="badge-pro">MOST POPULAR</span>
+      <h3 style="margin-top:8px;">Pro Plan</h3>
+      <div class="price">₹1,499 <span style="font-size:0.9rem;color:#94a3b8;">/ month</span></div>
+      <ul>
+        <li>✓ Everything in Basic Plan</li>
+        <li>✓ Top Ranking in Your PIN Code & City</li>
+        <li>✓ Up to 10 Staff / Branch Calendars</li>
+        <li>✓ Verified & Featured Badge</li>
+        <li>✓ Priority Customer Support</li>
+      </ul>
+      <button class="btn btn-primary" style="width:100%;" onclick="openBizModal('pro')">Start 30-Day Free Trial</button>
+    </div>
+  </div>
+</section>
+<div class="modal" id="booking-modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('booking-modal')">&times;</button>
+    <h3 id="modal-title">Book Appointment</h3>
+    <form onsubmit="submitBooking(event)">
+      <input type="hidden" id="book-biz-id" />
+      <input type="hidden" id="book-biz-phone" />
+      <input type="hidden" id="book-biz-name" />
+      <div class="form-group">
+        <label>Specific Type / Specialty</label>
+        <select id="sub-type"></select>
+      </div>
+      <div class="form-group">
+        <label>Service Mode</label>
+        <select id="service-mode">
+          <option value="At Venue">At Venue / Clinic / Center</option>
+          <option value="Home / Site Visit">Home / Site Visit</option>
+          <option value="Online / Video Call">Online / Video Call</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your 6-Digit PIN Code</label>
+        <input type="text" id="book-pin" maxlength="6" placeholder="e.g. 396230" required />
+      </div>
+      <div class="form-group" id="dynamic-field-box"></div>
+      <div class="form-group">
+        <label>Preferred Date & Time Slot</label>
+        <div style="display:flex; gap:8px;">
+          <input type="date" id="book-date" required />
+          <select id="book-slot">
+            <option>10:00 AM</option><option>11:30 AM</option><option>02:00 PM</option>
+            <option>04:00 PM</option><option>06:00 PM</option><option>07:30 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Your Full Name & Mobile (+91)</label>
+        <input type="text" id="cust-name" placeholder="Full Name" required style="margin-bottom:8px;" />
+        <input type="tel" id="cust-phone" maxlength="10" placeholder="10-Digit Mobile Number" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Confirm Appointment</button>
+    </form>
+  </div>
+</div>
+<div class="modal" id="biz-modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal('biz-modal')">&times;</button>
+    <h3>Register Your Business</h3>
+    <form onsubmit="submitBusiness(event)">
+      <div class="form-group">
+        <label>Selected Plan (30 Days Free Trial)</label>
+        <select id="biz-plan">
+          <option value="basic">Basic Plan — ₹499/month</option>
+          <option value="pro">Pro Plan — ₹1,499/month (Top Ranking)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Business / Clinic / Studio Name</label>
+        <input type="text" id="biz-name" placeholder="e.g. Apollo Dental Care" required />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="biz-cat"></select>
+      </div>
+      <div class="form-group">
+        <label>Main Specialty / Service</label>
+        <input type="text" id="biz-spec" placeholder="e.g. Multi-Specialty / Bridal Makeup / Property Lawyer" required />
+      </div>
+      <div class="form-group">
+        <label>6-Digit PIN Code (Auto-fills City & State)</label>
+        <input type="text" id="biz-pin" maxlength="6" placeholder="e.g. 396230" oninput="autoFillBizCity(this.value)" required />
+      </div>
+      <div style="display:flex; gap:8px;" class="form-group">
+        <input type="text" id="biz-city" placeholder="City / District" required />
+        <input type="text" id="biz-state" placeholder="State" required />
+      </div>
+      <div class="form-group">
+        <label>WhatsApp Mobile Number & Owner Email</label>
+        <input type="tel" id="biz-phone" maxlength="10" placeholder="10-Digit WhatsApp Number" required style="margin-bottom:8px;" />
+        <input type="email" id="biz-email" placeholder="Owner Email Address" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create Live Listing</button>
+    </form>
+  </div>
+</div>
+<script>
+  const SUPABASE_URL = "https://supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_jVEJZ_uUTD5rVEe_RXjr8A_srghtj1Z";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const categories = [
+    { name: "Hospitals & Clinics", icon: "🏥", sub: ["Multi-Specialty Hospital", "General Physician", "Dental Clinic", "Eye Clinic", "Diagnostic Lab", "Physiotherapy"], extraLabel: "Patient Age & Symptoms", extraPlaceholder: "e.g. 34 yrs, Toothache / Fever" },
+    { name: "Nutritionists & Dietitians", icon: "🥗", sub: ["Weight Loss / Gain", "PCOS / Thyroid / Diabetes Diet", "Sports Nutrition", "Pediatric / Pregnancy Diet"], extraLabel: "Health Goal & Food Preference", extraPlaceholder: "e.g. Weight loss, Pure Veg" },
+    { name: "Spa & Grooming", icon: "💇‍♀️", sub: ["Unisex Salon", "Luxury Spa & Massage", "Bridal Makeup", "Skin & Laser Clinic", "Tattoo & Nail Studio"], extraLabel: "Service & Number of People", extraPlaceholder: "e.g. Haircut + Facial, 1 Person" },
+    { name: "Gyms & Fitness", icon: "🏋️", sub: ["Free Gym Trial", "Personal Training", "Yoga / Meditation", "CrossFit / Zumba", "Swimming Pool"], extraLabel: "Fitness Goal & Level", extraPlaceholder: "e.g. Muscle gain, Beginner" },
+    { name: "Schools & Education", icon: "🎓", sub: ["Pre-School / Playgroup", "CBSE / ICSE / IB School", "Campus Tour", "Admission Counseling", "Coaching Institute"], extraLabel: "Student Name & Grade Applying For", extraPlaceholder: "e.g. Aarav, Class 1" },
+    { name: "Real Estate", icon: "🏢", sub: ["1/2/3 BHK Flat Visit", "Villa / Bungalow", "Residential / Commercial Plot", "Office / Shop Space"], extraLabel: "Buy or Rent & Budget (₹)", extraPlaceholder: "e.g. Buy 2BHK, ₹45 Lakhs" },
+    { name: "Studios", icon: "📸", sub: ["Photography Studio", "Podcast / Audio Recording", "Video / Green Screen", "Dance / Music Rehearsal"], extraLabel: "Booking Duration & Crew Size", extraPlaceholder: "e.g. 2 Hours, 4 People" },
+    { name: "Astrology & Spiritual", icon: "🔮", sub: ["Kundli / Horoscope", "Marriage Matching", "Vastu Consultation", "Tarot / Numerology", "Pandit for Puja"], extraLabel: "Date, Time & Place of Birth", extraPlaceholder: "e.g. 15 Aug 1995, 10:30 AM, Silvassa" },
+    { name: "Lawyers & Legal", icon: "⚖️", sub: ["Property Lawyer", "Family / Divorce Advocate", "Civil / Criminal Lawyer", "Corporate / Startup Legal", "Notary & Agreements"], extraLabel: "Legal Matter Brief", extraPlaceholder: "e.g. Property sale agreement check" }
+  ];
+
+  let selectedCategory = "";
+  let selectedPin = "";
+    const grid = document.getElementById("category-grid");
+  const bizCatSelect = document.getElementById("biz-cat");
+  categories.forEach((cat, idx) => {
+    bizCatSelect.innerHTML += `<option value="${cat.name}">${cat.name}</option>`;
+    const card = document.createElement("div");
+    card.className = "card-3d";
+    card.innerHTML = `<div class="card-icon">${cat.icon}</div><div class="card-title">${cat.name}</div><div class="card-sub">${cat.sub.slice(0,3).join(" • ")}</div>`;
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg) scale(1.03)`;
+    });
+    card.addEventListener("mouseleave", () => card.style.transform = "rotateY(0) rotateX(0) scale(1)");
+    card.addEventListener("click", () => {
+      selectedCategory = cat.name;
+      loadBusinesses();
+      openBookingModal(idx);
+    });
+    grid.appendChild(card);
+  });
+
+  async function lookupPin(pin) {
+    selectedPin = pin.trim();
+    if (selectedPin.length === 6) {
+      document.getElementById("pin-status").innerText = "Detecting Indian city...";
+      try {
+        const res = await fetch(`https://postalpincode.in{selectedPin}`);
+        const data = await res.json();
+        if (data[0].Status === "Success") {
+          const po = data[0].PostOffice[0];
+          document.getElementById("pin-status").innerText = `📍 ${po.District}, ${po.State} (${selectedPin})`;
+          loadBusinesses();
+        } else {
+          document.getElementById("pin-status").innerText = "PIN code not found";
+        }
+      } catch (e) { document.getElementById("pin-status").innerText = `PIN: ${selectedPin}`; }
+    } else if (selectedPin.length === 0) {
+      document.getElementById("pin-status").innerText = "Showing All-India Directory";
+      loadBusinesses();
+    }
+  }
+
+  async function autoFillBizCity(pin) {
+    if (pin.length === 6) {
+      const res = await fetch(`https://postalpincode.in{pin}`);
+      const data = await res.json();
+      if (data[0].Status === "Success") {
+        document.getElementById("biz-city").value = data[0].PostOffice[0].District;
+        document.getElementById("biz-state").value = data[0].PostOffice[0].State;
+      }
+    }
+  }
+
+  async function loadBusinesses() {
+    let query = db.from("businesses").select("*").order("plan_type", { ascending: false });
+    if (selectedCategory) query = query.eq("category", selectedCategory);
+    if (selectedPin.length === 6) query = query.eq("pincode", selectedPin);
+
+    const { data, error } = await query;
+    const list = document.getElementById("biz-list");
+    if (error || !data || data.length === 0) {
+      list.innerHTML = `<p style="text-align:center;color:#94a3b8;grid-column:1/-1;">No registered businesses in this filter yet. Click a category above to send a direct booking request or <b>+ List Business</b> to add yours!</p>`;
+      return;
+    }
+    list.innerHTML = data.map(b => `
+      <div class="biz-card">
+        <div>
+          <h4>${b.business_name} ${b.plan_type === 'pro' ? '<span class="badge-pro">PRO</span>' : ''}</h4>
+          <p style="color:#38bdf8;font-size:0.85rem;margin:4px 0;">${b.category} • ${b.sub_specialty}</p>
+          <p style="color:#94a3b8;font-size:0.82rem;">📍 ${b.city}, ${b.state} (${b.pincode})</p>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px;width:100%;" onclick="bookSpecificBiz('${b.id}','${b.business_name}','${b.category}','${b.phone}')">Book Slot</button>
+      </div>
+    `).join("");
+  }
+    function openBookingModal(idx, biz = null) {
+    const cat = categories[idx];
+    document.getElementById("modal-title").innerText = biz ? `Book at ${biz.name}` : `${cat.icon} Book ${cat.name}`;
+    document.getElementById("book-biz-id").value = biz ? biz.id : "";
+    document.getElementById("book-biz-name").value = biz ? biz.name : cat.name;
+    document.getElementById("book-biz-phone").value = biz ? biz.phone : "";
+    document.getElementById("sub-type").innerHTML = cat.sub.map(s => `<option>${s}</option>`).join("");
+    document.getElementById("dynamic-field-box").innerHTML = `<label>${cat.extraLabel}</label><input type="text" id="extra-info" placeholder="${cat.extraPlaceholder}" required />`;
+    if (selectedPin.length === 6) document.getElementById("book-pin").value = selectedPin;
+    document.getElementById("booking-modal").style.display = "flex";
+  }
+
+  function bookSpecificBiz(id, name, catName, phone) {
+    const idx = categories.findIndex(c => c.name === catName);
+    openBookingModal(idx >= 0 ? idx : 0, { id, name, phone });
+  }
+
+  function openBizModal(plan) {
+    document.getElementById("biz-plan").value = plan;
+    document.getElementById("biz-modal").style.display = "flex";
+  }
+
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+  async function submitBooking(e) {
+    e.preventDefault();
+    const payload = {
+      business_id: document.getElementById("book-biz-id").value || null,
+      category: selectedCategory || document.getElementById("book-biz-name").value,
+      sub_specialty: document.getElementById("sub-type").value,
+      service_mode: document.getElementById("service-mode").value,
+      pincode: document.getElementById("book-pin").value,
+      appointment_date: document.getElementById("book-date").value,
+      time_slot: document.getElementById("book-slot").value,
+      customer_name: document.getElementById("cust-name").value,
+      customer_phone: document.getElementById("cust-phone").value,
+      extra_details: document.getElementById("extra-info").value
+    };
+    const { error } = await db.from("appointments").insert([payload]);
+    if (error) { alert("Error saving booking: " + error.message); return; }
+
+    alert("Appointment Confirmed! Opening WhatsApp receipt...");
+    const bizPhone = document.getElementById("book-biz-phone").value;
+    if (bizPhone) {
+      const msg = encodeURIComponent(`Hi, I booked an appointment via BookIndia 3D!\nName: ${payload.customer_name}\nService: ${payload.sub_specialty} (${payload.service_mode})\nDate: ${payload.appointment_date} at ${payload.time_slot}`);
+      window.open(`https://wa.me{bizPhone}?text=${msg}`, "_blank");
+    }
+    closeModal("booking-modal");
+  }
+
+  async function submitBusiness(e) {
+    e.preventDefault();
+    const bizData = {
+      plan_type: document.getElementById("biz-plan").value,
+      business_name: document.getElementById("biz-name").value,
+      category: document.getElementById("biz-cat").value,
+      sub_specialty: document.getElementById("biz-spec").value,
+      pincode: document.getElementById("biz-pin").value,
+      city: document.getElementById("biz-city").value,
+      state: document.getElementById("biz-state").value,
+      phone: document.getElementById("biz-phone").value,
+      owner_email: document.getElementById("biz-email").value,
+      is_verified: document.getElementById("biz-plan").value === "pro"
+    };
+    const { error } = await db.from("businesses").insert([bizData]);
+    if (error) { alert("Error registering: " + error.message); return; }
+    alert("🎉 Business Registered! Your listing is now live across India on a 30-day free trial.");
+    closeModal("biz-modal");
+    loadBusinesses();
+  }
+
+  loadBusinesses();
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("bg-canvas"), alpha: true, antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const torus = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(10, 2.5, 110, 16),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.13 })
+  );
+  scene.add(torus);
+  camera.position.z = 30;
+  function animate() {
+    requestAnimationFrame(animate);
+    torus.rotation.x += 0.002;
+    torus.rotation.y += 0.003;
+    renderer.render(scene, camera);
+  }
+  animate();
+</script>
+</body>
+</html>

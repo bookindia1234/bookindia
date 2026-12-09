@@ -310,7 +310,7 @@
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
-          const url = "https://bigdatacloud.net" + "/data/reverse-geocode-client?latitude=" + pos.coords.latitude + "&longitude=" + pos.coords.longitude + "&localityLanguage=en";
+          const url = "https://api.bigdatacloud.net" + "/data/reverse-geocode-client?latitude=" + pos.coords.latitude + "&longitude=" + pos.coords.longitude + "&localityLanguage=en";
           const res = await fetch(url);
           const data = await res.json();
           const detected = data.postcode || data.city || data.locality || data.principalSubdivision || "";

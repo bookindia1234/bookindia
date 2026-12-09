@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Partner Dashboard — BookIndia 3D</title>
+  <script>
+    document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; min-height: 100vh; }
+    header {
+      background: #ffffff; padding: 16px 6%; border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; color: #1d4ed8; }
+    .logo span { color: #059669; }
+    .btn {
+      padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+    }
+    .btn-primary { background: #1d4ed8; color: #ffffff; }
+    .btn-green { background: #059669; color: #ffffff; text-decoration: none; display: inline-block; font-size: 0.82rem; padding: 7px 12px; border-radius: 8px; }
+    .btn-danger { background: #fee2e2; color: #dc2626; font-size: 0.82rem; padding: 7px 12px; border-radius: 8px; }
+    .btn-outline { background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; text-decoration: none; }
+    .container { max-width: 900px; margin: 30px auto; padding: 0 5%; }
+    .card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px;
+      padding: 24px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); margin-bottom: 20px;
+    }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 1rem; margin: 12px 0;
+    }
+    .appt-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 18px; margin-bottom: 14px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">BookIndia<span>3D</span> <small style="font-size:0.8rem;color:#64748b;">Partner</small></div>
+  <a href="index.html" class="btn btn-outline">← Main Site</a>
+</header>
+
+<div class="container">
+  <!-- Login Screen -->
+  <div class="card" id="login-card" style="max-width:440px; margin: 40px auto; text-align:center;">
+    <h2 style="color:#1d4ed8; margin-bottom:8px;">Business Partner Login</h2>
+    <p style="color:#64748b; font-size:0.9rem;">Enter your registered 10-digit WhatsApp number or Business Email to manage appointments.</p>
+    <input type="text" id="login-id" placeholder="e.g. 7211107297 or email@gmail.com" />
+    <button class="btn btn-primary" style="width:100%;" onclick="loginBusiness()">Open My Dashboard</button>
+    <p id="login-err" style="color:#dc2626; font-size:0.85rem; margin-top:10px;"></p>
+  </div>
+
+  <!-- Full Dashboard View (Hidden until login) -->
+  <div id="dash-view" style="display:none;">
+    <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+      <div>
+        <h2 id="biz-title" style="color:#0f172a;">Business Name</h2>
+        <p id="biz-meta" style="color:#475569; font-size:0.9rem; margin-top:4px;"></p>
+      </div>
+      <div style="text-align:right;">
+        <span class="badge" id="biz-plan-badge">BASIC PLAN</span>
+        <p style="margin-top:8px; font-weight:700; color:#059669;" id="appt-count">0 Appointments</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3>Incoming Customer Appointments</h3>
+        <button class="btn btn-outline" onclick="loginBusiness()">↻ Refresh</button>
+      </div>
+      <div id="appointments-list"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const SUPABASE_URL = "https://lizpeqtrcolscqahrkrv" + ".supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0.cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  async function loginBusiness() {
+    const val = document.getElementById("login-id").value.trim();
+    const errBox = document.getElementById("login-err");
+    if (!val) { errBox.innerText = "Please enter your registered phone or email."; return; }
+    errBox.innerText = "Checking account...";
+
+    const { data: bizList, error } = await db
+      .from("businesses")
+      .select("*")
+      .or(`phone.eq.${val},owner_email.eq.${val}`);
+
+    if (error || !bizList || bizList.length === 0) {
+      errBox.innerText = "No business found with this phone or email. Please register on the main page first.";
+      return;
+    }
+
+    const biz = bizList[0];
+    document.getElementById("login-card").style.display = "none";
+    document.getElementById("dash-view").style.display = "block";
+    document.getElementById("biz-title").innerText = biz.business_name;
+    document.getElementById("biz-meta").innerText = `${biz.category} (${biz.sub_specialty}) • 📍 ${biz.city}, ${biz.state} - ${biz.pincode}`;
+    document.getElementById("biz-plan-badge").innerText = biz.plan_type.toUpperCase() + " PLAN";
+
+    const bizIds = bizList.map(b => b.id);
+    const { data: appts } = await db
+      .from("appointments")
+      .select("*")
+      .in("business_id", bizIds)
+      .order("created_at", { ascending: false });
+
+    const listBox = document.getElementById("appointments-list");
+    document.getElementById("appt-count").innerText = `${appts ? appts.length : 0} Appointments`;
+
+    if (!appts || appts.length === 0) {
+      listBox.innerHTML = `<p style="color:#64748b; text-align:center; padding:20px;">No appointments received yet. Share BookIndia 3D with your clients!</p>`;
+      return;
+    }
+        listBox.innerHTML = appts.map(a => {
+      const replyMsg = encodeURIComponent(`Hello ${a.customer_name}, your appointment at ${biz.business_name} for ${a.sub_specialty} on ${a.appointment_date} at ${a.time_slot} is confirmed!`);
+      return `
+        <div class="appt-card" id="row-${a.id}">
+          <div>
+            <h4 style="font-size:1.05rem;">${a.customer_name} <span style="color:#475569;font-weight:400;">(${a.customer_phone})</span></h4>
+            <p style="color:#1d4ed8; font-size:0.88rem; font-weight:600; margin:4px 0;">${a.sub_specialty} • ${a.service_mode}</p>
+            <p style="color:#334155; font-size:0.85rem;">📅 <b>${a.appointment_date}</b> at <b>${a.time_slot}</b></p>
+            <p style="color:#64748b; font-size:0.82rem; margin-top:4px;">Details: ${a.extra_details || "None"}</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <a class="btn-green" target="_blank" href="https://wa.me/91${a.customer_phone}?text=${replyMsg}">WhatsApp</a>
+            <button class="btn btn-danger" onclick="removeAppt('${a.id}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function removeAppt(id) {
+    if (!confirm("Delete this appointment?")) return;
+    const { error } = await db.from("appointments").delete().eq("id", id);
+    if (!error) {
+      document.getElementById("row-" + id).remove();
+    }
+  }
+</script>
+</body>
+</html>

@@ -299,21 +299,39 @@
     box.scrollIntoView({ behavior: "smooth" });
     searchRegisteredBusinesses();
   }
-    function detectNearby() {
-    if (!navigator.geolocation) { alert("Location not supported on this browser."); return; }
-    document.getElementById("loc-hint").innerText = "Detecting your nearby area...";
-    navigator.geolocation.getCurrentPosition(async (pos) => {
-      try {
-        const res = await fetch("https://openstreetmap.org" + "/reverse?format=json&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude);
-        const data = await res.json();
-        const pin = data.address.postcode || data.address.city || data.address.state || "";
-        document.getElementById("loc-input").value = pin;
-        document.getElementById("loc-hint").innerText = `📍 Detected: ${pin}`;
-        searchRegisteredBusinesses();
-      } catch (e) { document.getElementById("loc-hint").innerText = "Please enter your PIN code or City manually."; }
-    }, () => { document.getElementById("loc-hint").innerText = "Location permission denied. Enter PIN code, City, or State."; });
-  }
+      function detectNearby() {
+    if (!navigator.geolocation) {
+      alert("Location is not supported on this browser.");
+      return;
+    }
+    const hint = document.getElementById("loc-hint");
+    hint.innerText = "Detecting your nearby PIN code & city...";
 
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const url = "https://bigdatacloud.net" + "/data/reverse-geocode-client?latitude=" + pos.coords.latitude + "&longitude=" + pos.coords.longitude + "&localityLanguage=en";
+          const res = await fetch(url);
+          const data = await res.json();
+          const detected = data.postcode || data.city || data.locality || data.principalSubdivision || "";
+          if (detected) {
+            document.getElementById("loc-input").value = detected;
+            hint.innerText = "📍 Nearby Location Detected: " + detected + (data.city ? " (" + data.city + ")" : "");
+            searchRegisteredBusinesses();
+          } else {
+            hint.innerText = "Could not detect PIN code. Please enter your PIN code or city manually.";
+          }
+        } catch (e) {
+          hint.innerText = "Network error detecting location. Enter your PIN code or city manually.";
+        }
+      },
+      (err) => {
+        hint.innerText = "Please allow Location permission in your browser settings, or enter your PIN code/city.";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+      }
+  
   async function searchRegisteredBusinesses() {
     const term = document.getElementById("loc-input").value.trim();
     const list = document.getElementById("biz-list");

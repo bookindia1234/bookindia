@@ -11,128 +11,218 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; min-height: 100vh; }
     header {
-      background: #ffffff; padding: 16px 6%; border-bottom: 1px solid #e2e8f0;
-      display: flex; justify-content: space-between; align-items: center;
+      background: #ffffff; padding: 14px 6%; border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
     .logo { font-size: 1.4rem; font-weight: 800; color: #1d4ed8; }
     .logo span { color: #059669; }
     .btn {
-      padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer;
-      font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+      padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer;
+      font-weight: 600; font-size: 0.88rem; transition: 0.2s;
     }
     .btn-primary { background: #1d4ed8; color: #ffffff; }
     .btn-green { background: #059669; color: #ffffff; text-decoration: none; display: inline-block; font-size: 0.82rem; padding: 7px 12px; border-radius: 8px; }
     .btn-danger { background: #fee2e2; color: #dc2626; font-size: 0.82rem; padding: 7px 12px; border-radius: 8px; }
     .btn-outline { background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; text-decoration: none; }
-    .container { max-width: 900px; margin: 30px auto; padding: 0 5%; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 5%; }
     .card {
       background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px;
-      padding: 24px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); margin-bottom: 20px;
+      padding: 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); margin-bottom: 18px;
     }
-    input {
-      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #cbd5e1;
-      font-size: 1rem; margin: 12px 0;
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 0.95rem; margin-top: 4px; margin-bottom: 12px; background: #f8fafc;
     }
+    label { font-size: 0.82rem; font-weight: 600; color: #475569; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn { padding: 9px 16px; border-radius: 99px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
     .appt-card {
       background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
-      padding: 18px; margin-bottom: 14px; display: flex; flex-wrap: wrap;
+      padding: 16px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 12px;
     }
-    .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+    .branch-pill {
+      display: inline-block; background: #e0e7ff; color: #1e40af; padding: 2px 9px;
+      border-radius: 99px; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px;
+    }
   </style>
 </head>
-<body>
+  <body>
 <header>
   <div class="logo">BookIndia<span>3D</span> <small style="font-size:0.8rem;color:#64748b;">Partner</small></div>
-  <a href="index.html" class="btn btn-outline">← Main Site</a>
+  <div style="display:flex; gap:8px;">
+    <a href="index.html" class="btn btn-outline">← Main Site</a>
+    <button class="btn btn-outline" id="logout-btn" style="display:none;" onclick="location.reload()">Logout</button>
+  </div>
 </header>
 
 <div class="container">
-  <!-- Login Screen -->
+  <!-- Login Card -->
   <div class="card" id="login-card" style="max-width:440px; margin: 40px auto; text-align:center;">
     <h2 style="color:#1d4ed8; margin-bottom:8px;">Business Partner Login</h2>
-    <p style="color:#64748b; font-size:0.9rem;">Enter your registered 10-digit WhatsApp number or Business Email to manage appointments.</p>
+    <p style="color:#64748b; font-size:0.9rem;">Enter your registered WhatsApp Number or Email to manage all your branches & appointments.</p>
     <input type="text" id="login-id" placeholder="e.g. 7211107297 or email@gmail.com" />
     <button class="btn btn-primary" style="width:100%;" onclick="loginBusiness()">Open My Dashboard</button>
     <p id="login-err" style="color:#dc2626; font-size:0.85rem; margin-top:10px;"></p>
   </div>
 
-  <!-- Full Dashboard View (Hidden until login) -->
+  <!-- Main Multi-Branch Dashboard -->
   <div id="dash-view" style="display:none;">
-    <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
-      <div>
-        <h2 id="biz-title" style="color:#0f172a;">Business Name</h2>
-        <p id="biz-meta" style="color:#475569; font-size:0.9rem; margin-top:4px;"></p>
-      </div>
-      <div style="text-align:right;">
-        <span class="badge" id="biz-plan-badge">BASIC PLAN</span>
-        <p style="margin-top:8px; font-weight:700; color:#059669;" id="appt-count">0 Appointments</p>
-      </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-appts" onclick="switchTab('appts')">📅 Appointments</button>
+      <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">⚙️ My Profile & Branches</button>
+      <button class="tab-btn" id="tab-add" onclick="switchTab('add')">+ Add New Branch / Business</button>
     </div>
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3>Incoming Customer Appointments</h3>
-        <button class="btn btn-outline" onclick="loginBusiness()">↻ Refresh</button>
+    <!-- TAB 1: Appointments Across All Branches -->
+    <div id="sec-appts" class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <div>
+          <h3 id="welcome-title">Incoming Appointments</h3>
+          <p style="color:#64748b; font-size:0.85rem;" id="branch-summary"></p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="branch-filter" style="margin:0; width:auto;" onchange="renderAppointments()">
+            <option value="all">All Locations / Branches</option>
+          </select>
+          <button class="btn btn-outline" onclick="loginBusiness()">↻</button>
+        </div>
       </div>
       <div id="appointments-list"></div>
     </div>
+
+    <!-- TAB 2: Edit Profile & Contact Info for Any Branch -->
+    <div id="sec-profile" class="card" style="display:none;">
+      <h3 style="margin-bottom:10px;">Edit Business Profile & Contact Details</h3>
+      <label>Select Branch / Business to Edit</label>
+      <select id="edit-branch-select" onchange="populateEditForm()"></select>
+
+      <label>Business / Branch Name</label>
+      <input type="text" id="edit-name" />
+      <label>Specialty / Services</label>
+      <input type="text" id="edit-spec" />
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="edit-pin" maxlength="6" /></div>
+        <div style="flex:1;"><label>City</label><input type="text" id="edit-city" /></div>
+        <div style="flex:1;"><label>State</label><input type="text" id="edit-state" /></div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;"><label>WhatsApp Number (10-Digit)</label><input type="tel" id="edit-phone" maxlength="10" /></div>
+        <div style="flex:1;"><label>Owner Email</label><input type="email" id="edit-email" /></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="saveProfileChanges()">Save Profile Changes</button>
+    </div>
+
+    <!-- TAB 3: Add Another Location or Another Business -->
+    <div id="sec-add" class="card" style="display:none;">
+      <h3 style="margin-bottom:10px;">Add Another Branch Location or Business</h3>
+      <p style="color:#64748b; font-size:0.86rem; margin-bottom:14px;">This branch will automatically link to your same login account.</p>
+      <label>Business / Branch Name</label>
+      <input type="text" id="new-name" placeholder="e.g. City Care Hospital - Vapi Branch" />
+      <label>Category</label>
+      <select id="new-cat">
+        <option>Hospitals & Clinics</option><option>Nutritionists & Dietitians</option>
+        <option>Spa & Grooming</option><option>Gyms & Fitness</option>
+        <option>Schools & Education</option><option>Real Estate</option>
+        <option>Studios</option><option>Astrology & Spiritual</option><option>Lawyers & Legal</option>
+      </select>
+      <label>Specialty / Service</label>
+      <input type="text" id="new-spec" placeholder="e.g. Dental & Eye Care" />
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="new-pin" maxlength="6" oninput="autoFillNewCity(this.value)" /></div>
+        <div style="flex:1;"><label>City</label><input type="text" id="new-city" /></div>
+        <div style="flex:1;"><label>State</label><input type="text" id="new-state" /></div>
+      </div>
+      <label>Branch WhatsApp Number (10-Digit)</label>
+      <input type="tel" id="new-phone" maxlength="10" />
+      <button class="btn btn-primary" style="width:100%;" onclick="addNewBranch()">+ Publish New Branch Location</button>
+    </div>
   </div>
 </div>
-<script>
+ <script>
   const SUPABASE_URL = "https://lizpeqtrcolscqahrkrv" + ".supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0.cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  let myBusinesses = [];
+  let myAppointments = [];
+  let ownerEmailGlobal = "";
+
+  function switchTab(tab) {
+    ["appts", "profile", "add"].forEach(t => {
+      document.getElementById("sec-" + t).style.display = (t === tab) ? "block" : "none";
+      document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+    });
+  }
+
   async function loginBusiness() {
     const val = document.getElementById("login-id").value.trim();
     const errBox = document.getElementById("login-err");
-    if (!val) { errBox.innerText = "Please enter your registered phone or email."; return; }
-    errBox.innerText = "Checking account...";
+    if (!val) { errBox.innerText = "Please enter your phone or email."; return; }
+    errBox.innerText = "Loading your account...";
 
-    const { data: bizList, error } = await db
-      .from("businesses")
-      .select("*")
-      .or(`phone.eq.${val},owner_email.eq.${val}`);
-
-    if (error || !bizList || bizList.length === 0) {
-      errBox.innerText = "No business found with this phone or email. Please register on the main page first.";
+    // Find matching business first to get owner_email, then load ALL branches under that email/phone
+    const { data: initialMatch, error } = await db.from("businesses").select("*").or(`phone.eq.${val},owner_email.eq.${val}`);
+    if (error || !initialMatch || initialMatch.length === 0) {
+      errBox.innerText = "No business found with this phone or email.";
       return;
     }
 
-    const biz = bizList[0];
+    ownerEmailGlobal = initialMatch[0].owner_email;
+    const { data: allBranches } = await db.from("businesses").select("*").or(`owner_email.eq.${ownerEmailGlobal},phone.eq.${val}`);
+    myBusinesses = allBranches || initialMatch;
+
     document.getElementById("login-card").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
-    document.getElementById("biz-title").innerText = biz.business_name;
-    document.getElementById("biz-meta").innerText = `${biz.category} (${biz.sub_specialty}) • 📍 ${biz.city}, ${biz.state} - ${biz.pincode}`;
-    document.getElementById("biz-plan-badge").innerText = biz.plan_type.toUpperCase() + " PLAN";
+    document.getElementById("logout-btn").style.display = "inline-block";
 
-    const bizIds = bizList.map(b => b.id);
-    const { data: appts } = await db
-      .from("appointments")
-      .select("*")
-      .in("business_id", bizIds)
-      .order("created_at", { ascending: false });
+    document.getElementById("welcome-title").innerText = `Welcome, ${myBusinesses[0].business_name}`;
+    document.getElementById("branch-summary").innerText = `Managing ${myBusinesses.length} registered location(s) / business(es)`;
 
+    const filterSel = document.getElementById("branch-filter");
+    const editSel = document.getElementById("edit-branch-select");
+    filterSel.innerHTML = `<option value="all">All Locations (${myBusinesses.length})</option>`;
+    editSel.innerHTML = "";
+
+    myBusinesses.forEach((b, idx) => {
+      const label = `${b.business_name} — ${b.city} (${b.pincode})`;
+      filterSel.innerHTML += `<option value="${b.id}">${label}</option>`;
+      editSel.innerHTML += `<option value="${idx}">${label}</option>`;
+    });
+
+    document.getElementById("new-phone").value = myBusinesses[0].phone;
+    populateEditForm();
+
+    const ids = myBusinesses.map(b => b.id);
+    const { data: appts } = await db.from("appointments").select("*").in("business_id", ids).order("created_at", { ascending: false });
+    myAppointments = appts || [];
+    renderAppointments();
+  }
+     function renderAppointments() {
+    const selectedBranch = document.getElementById("branch-filter").value;
+    const filtered = selectedBranch === "all" ? myAppointments : myAppointments.filter(a => a.business_id === selectedBranch);
     const listBox = document.getElementById("appointments-list");
-    document.getElementById("appt-count").innerText = `${appts ? appts.length : 0} Appointments`;
 
-    if (!appts || appts.length === 0) {
-      listBox.innerHTML = `<p style="color:#64748b; text-align:center; padding:20px;">No appointments received yet. Share BookIndia 3D with your clients!</p>`;
+    if (filtered.length === 0) {
+      listBox.innerHTML = `<p style="color:#64748b; text-align:center; padding:20px;">No appointments in this location yet.</p>`;
       return;
     }
-        listBox.innerHTML = appts.map(a => {
-      const replyMsg = encodeURIComponent(`Hello ${a.customer_name}, your appointment at ${biz.business_name} for ${a.sub_specialty} on ${a.appointment_date} at ${a.time_slot} is confirmed!`);
+
+    listBox.innerHTML = filtered.map(a => {
+      const biz = myBusinesses.find(b => b.id === a.business_id) || myBusinesses[0];
+      const msg = encodeURIComponent(`Hello ${a.customer_name}, your appointment at ${biz.business_name} (${biz.city}) for ${a.sub_specialty} on ${a.appointment_date} at ${a.time_slot} is confirmed!`);
       return `
         <div class="appt-card" id="row-${a.id}">
           <div>
+            <span class="branch-pill">🏢 ${biz.business_name} • ${biz.city} (${biz.pincode})</span>
             <h4 style="font-size:1.05rem;">${a.customer_name} <span style="color:#475569;font-weight:400;">(${a.customer_phone})</span></h4>
             <p style="color:#1d4ed8; font-size:0.88rem; font-weight:600; margin:4px 0;">${a.sub_specialty} • ${a.service_mode}</p>
             <p style="color:#334155; font-size:0.85rem;">📅 <b>${a.appointment_date}</b> at <b>${a.time_slot}</b></p>
-            <p style="color:#64748b; font-size:0.82rem; margin-top:4px;">Details: ${a.extra_details || "None"}</p>
+            <p style="color:#64748b; font-size:0.82rem; margin-top:4px;">Notes: ${a.extra_details || "None"}</p>
           </div>
           <div style="display:flex; gap:8px;">
-            <a class="btn-green" target="_blank" href="https://wa.me/91${a.customer_phone}?text=${replyMsg}">WhatsApp</a>
+            <a class="btn-green" target="_blank" href="https://wa.me/91{a.customer_phone}?text=${msg}">WhatsApp</a>
             <button class="btn btn-danger" onclick="removeAppt('${a.id}')">Delete</button>
           </div>
         </div>
@@ -140,13 +230,80 @@
     }).join("");
   }
 
+  function populateEditForm() {
+    const idx = document.getElementById("edit-branch-select").value;
+    const b = myBusinesses[idx];
+    if (!b) return;
+    document.getElementById("edit-name").value = b.business_name;
+    document.getElementById("edit-spec").value = b.sub_specialty;
+    document.getElementById("edit-pin").value = b.pincode;
+    document.getElementById("edit-city").value = b.city;
+    document.getElementById("edit-state").value = b.state;
+    document.getElementById("edit-phone").value = b.phone;
+    document.getElementById("edit-email").value = b.owner_email;
+  }
+
+  async function saveProfileChanges() {
+    const idx = document.getElementById("edit-branch-select").value;
+    const b = myBusinesses[idx];
+    const updates = {
+      business_name: document.getElementById("edit-name").value.trim(),
+      sub_specialty: document.getElementById("edit-spec").value.trim(),
+      pincode: document.getElementById("edit-pin").value.trim(),
+      city: document.getElementById("edit-city").value.trim(),
+      state: document.getElementById("edit-state").value.trim(),
+      phone: document.getElementById("edit-phone").value.trim(),
+      owner_email: document.getElementById("edit-email").value.trim()
+    };
+    const { error } = await db.from("businesses").update(updates).eq("id", b.id);
+    if (error) { alert("Error updating profile: " + error.message); return; }
+    alert("✅ Profile & contact details updated!");
+    document.getElementById("login-id").value = updates.phone;
+    loginBusiness();
+  }
+
+  async function autoFillNewCity(pin) {
+    if (pin.length === 6) {
+      const res = await fetch("https://api.postalpincode.in" + "/pincode/" + pin);
+      const data = await res.json();
+      if (data[0].Status === "Success") {
+        document.getElementById("new-city").value = data[0].PostOffice[0].District;
+        document.getElementById("new-state").value = data[0].PostOffice[0].State;
+      }
+    }
+  }
+
+  async function addNewBranch() {
+    const newBiz = {
+      plan_type: myBusinesses[0].plan_type,
+      business_name: document.getElementById("new-name").value.trim(),
+      category: document.getElementById("new-cat").value,
+      sub_specialty: document.getElementById("new-spec").value.trim(),
+      pincode: document.getElementById("new-pin").value.trim(),
+      city: document.getElementById("new-city").value.trim(),
+      state: document.getElementById("new-state").value.trim(),
+      phone: document.getElementById("new-phone").value.trim(),
+      owner_email: ownerEmailGlobal,
+      is_verified: myBusinesses[0].plan_type === "pro"
+    };
+    if (!newBiz.business_name || !newBiz.pincode || !newBiz.phone) { alert("Please fill all branch fields."); return; }
+    const { error } = await db.from("businesses").insert([newBiz]);
+    if (error) { alert("Error adding branch: " + error.message); return; }
+    alert("🎉 New branch location published across India!");
+    switchTab("appts");
+    loginBusiness();
+  }
+
   async function removeAppt(id) {
     if (!confirm("Delete this appointment?")) return;
     const { error } = await db.from("appointments").delete().eq("id", id);
     if (!error) {
-      document.getElementById("row-" + id).remove();
+      myAppointments = myAppointments.filter(a => a.id !== id);
+      renderAppointments();
     }
   }
 </script>
 </body>
 </html>
+
+

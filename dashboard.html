@@ -3,54 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Business Partner Dashboard — BookIndia 3D</title>
+  <title>Partner Dashboard — BookSetu</title>
+  <link href="https://googleapis.com" rel="stylesheet" />
   <script>
     document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');
   </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; min-height: 100vh; }
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --accent: #E85D2A;
+      --accent-soft: #FFF1EB;
+      --border: #E7E5E4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased; }
     header {
-      background: #ffffff; padding: 14px 6%; border-bottom: 1px solid #e2e8f0;
+      background: rgba(250, 248, 245, 0.92); backdrop-filter: blur(12px);
+      padding: 15px 6%; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    .logo { font-size: 1.4rem; font-weight: 800; color: #1d4ed8; }
-    .logo span { color: #059669; }
-    .btn {
-      padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer;
-      font-weight: 600; font-size: 0.88rem; transition: 0.2s;
+    .brand-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #F97316, #E85D2A);
+      color: #fff; font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; justify-content: center;
     }
-    .btn-primary { background: #1d4ed8; color: #ffffff; }
-    .btn-green { background: #059669; color: #ffffff; text-decoration: none; display: inline-block; font-size: 0.82rem; padding: 7px 12px; border-radius: 8px; }
-    .btn-danger { background: #fee2e2; color: #dc2626; font-size: 0.82rem; padding: 7px 12px; border-radius: 8px; }
-    .btn-outline { background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; text-decoration: none; }
-    .container { max-width: 960px; margin: 24px auto; padding: 0 5%; }
+    .brand-name { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.4px; }
+    .btn {
+      padding: 11px 18px; border-radius: 999px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 0.88rem; transition: 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; box-shadow: 0 6px 18px rgba(232, 93, 42, 0.22); }
+    .btn-green { background: #15803D; color: #ffffff; text-decoration: none; display: inline-block; font-size: 0.8rem; padding: 8px 14px; border-radius: 999px; font-weight: 700; }
+    .btn-danger { background: #FEF2F2; color: #DC2626; font-size: 0.8rem; padding: 8px 14px; border-radius: 999px; border: 1px solid #FECACA; }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--ink); text-decoration: none; }
+    .container { max-width: 960px; margin: 28px auto; padding: 0 5%; }
     .card {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px;
-      padding: 22px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); margin-bottom: 18px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 24px; box-shadow: 0 8px 24px rgba(28, 25, 23, 0.04); margin-bottom: 18px;
     }
     input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
-      font-size: 0.95rem; margin-top: 4px; margin-bottom: 12px; background: #f8fafc;
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+      font-size: 0.94rem; margin-top: 4px; margin-bottom: 12px; background: var(--bg); color: var(--ink); outline: none;
     }
-    label { font-size: 0.82rem; font-weight: 600; color: #475569; }
+    input:focus, select:focus { border-color: var(--accent); }
+    label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-    .tab-btn { padding: 9px 16px; border-radius: 99px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600; cursor: pointer; }
-    .tab-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .tab-btn { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-weight: 700; font-size: 0.85rem; cursor: pointer; color: var(--ink); }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .appt-card {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
-      padding: 16px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 12px;
     }
     .branch-pill {
-      display: inline-block; background: #e0e7ff; color: #1e40af; padding: 2px 9px;
-      border-radius: 99px; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px;
+      display: inline-block; background: var(--accent-soft); color: #C2410C; border: 1px solid #FED7AA;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; margin-bottom: 6px;
     }
   </style>
 </head>
-  <body>
+<body>
 <header>
-  <div class="logo">BookIndia<span>3D</span> <small style="font-size:0.8rem;color:#64748b;">Partner</small></div>
+  <a href="index.html" class="brand-wrap">
+    <div class="brand-badge">BS</div>
+    <span class="brand-name">BookSetu <small style="font-weight:600;color:#57534E;font-size:0.82rem;">Partner</small></span>
+  </a>
   <div style="display:flex; gap:8px;">
     <a href="index.html" class="btn btn-outline">← Main Site</a>
     <button class="btn btn-outline" id="logout-btn" style="display:none;" onclick="location.reload()">Logout</button>
@@ -59,12 +78,13 @@
 
 <div class="container">
   <!-- Login Card -->
-  <div class="card" id="login-card" style="max-width:440px; margin: 40px auto; text-align:center;">
-    <h2 style="color:#1d4ed8; margin-bottom:8px;">Business Partner Login</h2>
-    <p style="color:#64748b; font-size:0.9rem;">Enter your registered WhatsApp Number or Email to manage all your branches & appointments.</p>
+  <div class="card" id="login-card" style="max-width:430px; margin: 40px auto; text-align:center;">
+    <div class="brand-badge" style="margin:0 auto 14px; width:46px; height:46px; font-size:1.1rem;">BS</div>
+    <h2 style="font-size:1.5rem; font-weight:800; letter-spacing:-0.4px; margin-bottom:6px;">Partner Login</h2>
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;">Enter your registered WhatsApp Number or Email to manage all your branches & appointments.</p>
     <input type="text" id="login-id" placeholder="e.g. 7211107297 or email@gmail.com" />
-    <button class="btn btn-primary" style="width:100%;" onclick="loginBusiness()">Open My Dashboard</button>
-    <p id="login-err" style="color:#dc2626; font-size:0.85rem; margin-top:10px;"></p>
+    <button class="btn btn-primary" style="width:100%;" onclick="loginBusiness()">Open My Dashboard →</button>
+    <p id="login-err" style="color:#DC2626; font-size:0.85rem; margin-top:10px;"></p>
   </div>
 
   <!-- Main Multi-Branch Dashboard -->
@@ -72,15 +92,15 @@
     <div class="tabs">
       <button class="tab-btn active" id="tab-appts" onclick="switchTab('appts')">📅 Appointments</button>
       <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">⚙️ My Profile & Branches</button>
-      <button class="tab-btn" id="tab-add" onclick="switchTab('add')">+ Add New Branch / Business</button>
+      <button class="tab-btn" id="tab-add" onclick="switchTab('add')">+ Add Branch / Business</button>
     </div>
 
-    <!-- TAB 1: Appointments Across All Branches -->
+    <!-- TAB 1: Appointments -->
     <div id="sec-appts" class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
         <div>
-          <h3 id="welcome-title">Incoming Appointments</h3>
-          <p style="color:#64748b; font-size:0.85rem;" id="branch-summary"></p>
+          <h3 id="welcome-title" style="font-weight:800;">Incoming Appointments</h3>
+          <p style="color:var(--muted); font-size:0.85rem;" id="branch-summary"></p>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
           <select id="branch-filter" style="margin:0; width:auto;" onchange="renderAppointments()">
@@ -92,9 +112,9 @@
       <div id="appointments-list"></div>
     </div>
 
-    <!-- TAB 2: Edit Profile & Contact Info for Any Branch -->
+    <!-- TAB 2: Edit Profile & Contact Info -->
     <div id="sec-profile" class="card" style="display:none;">
-      <h3 style="margin-bottom:10px;">Edit Business Profile & Contact Details</h3>
+      <h3 style="margin-bottom:12px; font-weight:800;">Edit Business Profile & Contact Details</h3>
       <label>Select Branch / Business to Edit</label>
       <select id="edit-branch-select" onchange="populateEditForm()"></select>
 
@@ -102,6 +122,10 @@
       <input type="text" id="edit-name" />
       <label>Specialty / Services</label>
       <input type="text" id="edit-spec" />
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;"><label>Experience</label><input type="text" id="edit-exp" /></div>
+        <div style="flex:1;"><label>Consultation / Visit Fee</label><input type="text" id="edit-fee" /></div>
+      </div>
       <div style="display:flex; gap:10px;">
         <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="edit-pin" maxlength="6" /></div>
         <div style="flex:1;"><label>City</label><input type="text" id="edit-city" /></div>
@@ -114,10 +138,10 @@
       <button class="btn btn-primary" style="width:100%;" onclick="saveProfileChanges()">Save Profile Changes</button>
     </div>
 
-    <!-- TAB 3: Add Another Location or Another Business -->
+    <!-- TAB 3: Add Another Location or Business -->
     <div id="sec-add" class="card" style="display:none;">
-      <h3 style="margin-bottom:10px;">Add Another Branch Location or Business</h3>
-      <p style="color:#64748b; font-size:0.86rem; margin-bottom:14px;">This branch will automatically link to your same login account.</p>
+      <h3 style="margin-bottom:8px; font-weight:800;">Add Another Branch Location or Business</h3>
+      <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">This branch will automatically link to your same login account.</p>
       <label>Business / Branch Name</label>
       <input type="text" id="new-name" placeholder="e.g. City Care Hospital - Vapi Branch" />
       <label>Category</label>
@@ -130,6 +154,10 @@
       <label>Specialty / Service</label>
       <input type="text" id="new-spec" placeholder="e.g. Dental & Eye Care" />
       <div style="display:flex; gap:10px;">
+        <div style="flex:1;"><label>Experience</label><input type="text" id="new-exp" placeholder="e.g. 8 Yrs Exp" /></div>
+        <div style="flex:1;"><label>Starting Fee</label><input type="text" id="new-fee" placeholder="e.g. ₹300 Fee" /></div>
+      </div>
+      <div style="display:flex; gap:10px;">
         <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="new-pin" maxlength="6" oninput="autoFillNewCity(this.value)" /></div>
         <div style="flex:1;"><label>City</label><input type="text" id="new-city" /></div>
         <div style="flex:1;"><label>State</label><input type="text" id="new-state" /></div>
@@ -140,7 +168,7 @@
     </div>
   </div>
 </div>
- <script>
+<script>
   const SUPABASE_URL = "https://lizpeqtrcolscqahrkrv" + ".supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0.cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -162,7 +190,6 @@
     if (!val) { errBox.innerText = "Please enter your phone or email."; return; }
     errBox.innerText = "Loading your account...";
 
-    // Find matching business first to get owner_email, then load ALL branches under that email/phone
     const { data: initialMatch, error } = await db.from("businesses").select("*").or(`phone.eq.${val},owner_email.eq.${val}`);
     if (error || !initialMatch || initialMatch.length === 0) {
       errBox.innerText = "No business found with this phone or email.";
@@ -199,13 +226,13 @@
     myAppointments = appts || [];
     renderAppointments();
   }
-     function renderAppointments() {
+    function renderAppointments() {
     const selectedBranch = document.getElementById("branch-filter").value;
     const filtered = selectedBranch === "all" ? myAppointments : myAppointments.filter(a => a.business_id === selectedBranch);
     const listBox = document.getElementById("appointments-list");
 
     if (filtered.length === 0) {
-      listBox.innerHTML = `<p style="color:#64748b; text-align:center; padding:20px;">No appointments in this location yet.</p>`;
+      listBox.innerHTML = `<p style="color:#57534E; text-align:center; padding:20px;">No appointments in this location yet.</p>`;
       return;
     }
 
@@ -216,10 +243,10 @@
         <div class="appt-card" id="row-${a.id}">
           <div>
             <span class="branch-pill">🏢 ${biz.business_name} • ${biz.city} (${biz.pincode})</span>
-            <h4 style="font-size:1.05rem;">${a.customer_name} <span style="color:#475569;font-weight:400;">(${a.customer_phone})</span></h4>
-            <p style="color:#1d4ed8; font-size:0.88rem; font-weight:600; margin:4px 0;">${a.sub_specialty} • ${a.service_mode}</p>
-            <p style="color:#334155; font-size:0.85rem;">📅 <b>${a.appointment_date}</b> at <b>${a.time_slot}</b></p>
-            <p style="color:#64748b; font-size:0.82rem; margin-top:4px;">Notes: ${a.extra_details || "None"}</p>
+            <h4 style="font-size:1.05rem;">${a.customer_name} <span style="color:#57534E;font-weight:400;">(${a.customer_phone})</span></h4>
+            <p style="color:#E85D2A; font-size:0.88rem; font-weight:700; margin:4px 0;">${a.sub_specialty} • ${a.service_mode}</p>
+            <p style="color:#1C1917; font-size:0.85rem;">📅 <b>${a.appointment_date}</b> at <b>${a.time_slot}</b></p>
+            <p style="color:#57534E; font-size:0.82rem; margin-top:4px;">Notes: ${a.extra_details || "None"}</p>
           </div>
           <div style="display:flex; gap:8px;">
             <a class="btn-green" target="_blank" href="https://wa.me/91{a.customer_phone}?text=${msg}">WhatsApp</a>
@@ -236,6 +263,8 @@
     if (!b) return;
     document.getElementById("edit-name").value = b.business_name;
     document.getElementById("edit-spec").value = b.sub_specialty;
+    document.getElementById("edit-exp").value = b.experience_years || "";
+    document.getElementById("edit-fee").value = b.fee_info || "";
     document.getElementById("edit-pin").value = b.pincode;
     document.getElementById("edit-city").value = b.city;
     document.getElementById("edit-state").value = b.state;
@@ -249,6 +278,8 @@
     const updates = {
       business_name: document.getElementById("edit-name").value.trim(),
       sub_specialty: document.getElementById("edit-spec").value.trim(),
+      experience_years: document.getElementById("edit-exp").value.trim(),
+      fee_info: document.getElementById("edit-fee").value.trim(),
       pincode: document.getElementById("edit-pin").value.trim(),
       city: document.getElementById("edit-city").value.trim(),
       state: document.getElementById("edit-state").value.trim(),
@@ -279,6 +310,8 @@
       business_name: document.getElementById("new-name").value.trim(),
       category: document.getElementById("new-cat").value,
       sub_specialty: document.getElementById("new-spec").value.trim(),
+      experience_years: document.getElementById("new-exp").value.trim() || "5+ Yrs Exp",
+      fee_info: document.getElementById("new-fee").value.trim() || "Direct Visit",
       pincode: document.getElementById("new-pin").value.trim(),
       city: document.getElementById("new-city").value.trim(),
       state: document.getElementById("new-state").value.trim(),
@@ -305,5 +338,3 @@
 </script>
 </body>
 </html>
-
-

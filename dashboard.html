@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Partner Dashboard — BookingSite</title>
   <link href="https://googleapis.com" rel="stylesheet" />
-  <script src="https://jsdelivr.net"></script>
+    <script>
+    document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');
+    </script>
   <style>
     :root {
       --bg: #FAF8F5;
@@ -171,10 +173,10 @@
   </div>
 </div>
 <script>
-  const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_URL = "https://lizpeqtrcolscqahrkrv" + ".supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0.cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+  
   let myBusinesses = [];
   let myAppointments = [];
   let ownerEmailGlobal = "";
@@ -245,7 +247,7 @@
                   <p style="color:#57534E; font-size:0.8rem; margin-top:3px;">Notes: ${a.extra_details || "None"}</p>
                 </div>
                 <div style="display:flex; gap:8px;">
-                  <a class="btn-green" target="_blank" href="https://wa.me{a.customer_phone}?text=${msg}">WhatsApp</a>
+                  <a class="btn-green" target="_blank" href="https://wa.me/91{a.customer_phone}?text=${msg}">WhatsApp</a>
                   <button class="btn btn-danger" style="padding:8px 14px; font-size:0.8rem;" onclick="removeAppt('${a.id}')">Delete</button>
                 </div>
               </div>`;
@@ -352,7 +354,7 @@
 
   async function autoFillNewCity(pin) {
     if (pin.length === 6) {
-      const res = await fetch("https://postalpincode.in" + pin);
+      const res = await fetch("https://api.postalpincode.in" + pin);
       const data = await res.json();
       if (data[0].Status === "Success") {
         document.getElementById("new-city").value = data[0].PostOffice[0].District;

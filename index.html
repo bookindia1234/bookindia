@@ -184,7 +184,7 @@
   <div class="pricing-inner">
     <div class="eyebrow">FOR INDIAN BUSINESSES</div>
     <h2 style="font-size:1.8rem; font-weight:800; letter-spacing:-0.6px;">Simple monthly plans. Zero commission.</h2>
-    <p style="color:var(--muted); margin-top:6px;">Start with a 30-day free trial. Receive appointments straight to your WhatsApp & Partner Dashboard.</p>
+    <p style="color:var(--muted); margin-top:6px;">Choose a plan to get listed instantly.. Receive appointments straight to your WhatsApp & Partner Dashboard.</p>
     <div class="plans">
       <div class="plan-card">
         <h3>Basic Plan</h3>
@@ -195,7 +195,7 @@
           <li>✓ WhatsApp + Partner Dashboard</li>
           <li>✓ 1 Branch / Staff Calendar</li>
         </ul>
-        <button class="btn btn-outline" style="width:100%;" onclick="openBizModal('basic')">Start 30-Day Free Trial</button>
+        <button class="btn btn-outline" style="width:100%;" onclick="openBizModal('basic')">Get Started — ₹999/mo</button>
       </div>
       <div class="plan-card pro">
         <span class="badge-pro">MOST POPULAR</span>
@@ -207,7 +207,7 @@
           <li>✓ Unlimited Multi-Branch Locations</li>
           <li>✓ Verified Pro Badge</li>
         </ul>
-        <button class="btn btn-primary" style="width:100%;" onclick="openBizModal('pro')">Start 30-Day Free Trial</button>
+        <button class="btn btn-primary" style="width:100%;" onclick="openBizModal('pro')">Get Started — ₹1,999/mo</button>
       </div>
     </div>
   </div>
@@ -261,7 +261,7 @@
     <h3>List Your Business</h3>
     <form onsubmit="submitBusiness(event)">
       <div class="form-group">
-        <label>Subscription Plan (30-Day Free Trial)</label>
+        <label>Select Subscription Plan</label>
         <select id="biz-plan">
           <option value="basic">Basic Plan — ₹999/month</option>
           <option value="pro">Pro Plan — ₹1,999/month (Top Ranking)</option>
@@ -278,6 +278,8 @@
       <div class="form-group">
         <label>Specialty / Service Offered</label>
         <input type="text" id="biz-spec" placeholder="e.g. Eye & Dental / Bridal Salon / Property Lawyer" required />
+        <input type="hidden" id="biz-city" />
+        <input type="hidden" id="biz-state" />
       </div>
       <div class="form-group">
         <label>6-Digit PIN Code</label>

@@ -420,7 +420,13 @@
     const list = document.getElementById("biz-list");
     list.innerHTML = `<p style="text-align:center;color:#64748b;grid-column:1/-1;">Searching registered ${activeCategoryName}...</p>`;
 
-    let query = db.from("businesses").select("*").eq("category", activeCategoryName).order("plan_type", { ascending: false });
+    const nowIso = new Date().toISOString();
+let query = db.from("businesses")
+  .select("*")
+  .eq("category", activeCategoryName)
+  .eq("is_verified", true)
+  .gt("plan_expires_at", nowIso)
+  .order("plan_type", { ascending: false });
     if (term) {
       query = query.or(`pincode.ilike.%${term}%,city.ilike.%${term}%,state.ilike.%${term}%`);
     }

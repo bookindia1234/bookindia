@@ -293,10 +293,10 @@
         <label>WhatsApp Number (Appointments arrive here) & Email</label>
         <input type="tel" id="biz-phone" maxlength="10" placeholder="10-Digit WhatsApp Number" required style="margin-bottom:8px;" />
         <input type="email" id="biz-email" placeholder="Business Email" required />
-              <div class="form-group">
-        <label>Profile Photo / Logo Link (Optional)</label>
-        <input type="url" id="biz-photo" placeholder="Paste image link (https://...) or leave blank" />
-              </div>
+                  <div class="form-group">
+        <label>Profile Photo / Logo (Optional)</label>
+        <input type="file" id="biz-photo" accept="image/*" />
+                  </div>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;">Publish Listing Now</button>
     </form>
@@ -531,8 +531,23 @@ let query = db.from("businesses")
     }
     }    
   
-  async function submitBusiness(e) {
+    async function submitBusiness(e) {
     e.preventDefault();
+    let uploadedPhotoUrl = "";
+    const photoInput = document.getElementById("biz-photo");
+    if (photoInput && photoInput.files && photoInput.files[0]) {
+      const file = photoInput.files[0];
+      const ext = file.name.split(".").pop();
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: upErr } = await db.storage.from("avatars").upload(fileName, file);
+      if (upErr) {
+        alert("Photo upload error: " + upErr.message);
+        return;
+      }
+      const { data: pubUrl } = db.storage.from("avatars").getPublicUrl(fileName);
+      uploadedPhotoUrl = pubUrl.publicUrl;
+    }
+
     const bizData = {
       plan_type: document.getElementById("biz-plan").value,
       business_name: document.getElementById("biz-name").value,
@@ -540,7 +555,7 @@ let query = db.from("businesses")
       sub_specialty: document.getElementById("biz-spec").value,
       experience_years: document.getElementById("biz-exp").value.trim() || "5+ Yrs Exp",
       fee_info: document.getElementById("biz-fee").value.trim() || "Direct Visit",
-            photo_url: document.getElementById("biz-photo").value.trim(),
+      photo_url: uploadedPhotoUrl,
       pincode: document.getElementById("biz-pin").value,
       city: document.getElementById("biz-city").value,
       state: document.getElementById("biz-state").value,

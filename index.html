@@ -568,14 +568,7 @@ let query = db.from("businesses")
   const { error } = await db.from("businesses").insert([bizData]);
   if (error) { alert("Error: " + error.message); return; }
 
-  if (bizData.plan_type === "basic") {
-    alert("Details saved! Redirecting to Cashfree for the ₹999 Basic Plan...");
-    window.location.href = "https://payments.cashfree.com/forms/bookingsite-basic-999";
-  } else if (bizData.plan_type === "pro") {
-    alert("Details saved! Redirecting to Cashfree for the ₹1999 Pro Plan...");
-    window.location.href = "https://payments.cashfree.com/forms/bookingsite-pro-1999";
-  } else {
-    alert("Business Listed!");
+      alert("Test Mode: Business Listed & Activated for 30 Days!");
     closeModal("biz-modal");
   }
   }

@@ -293,6 +293,10 @@
         <label>WhatsApp Number (Appointments arrive here) & Email</label>
         <input type="tel" id="biz-phone" maxlength="10" placeholder="10-Digit WhatsApp Number" required style="margin-bottom:8px;" />
         <input type="email" id="biz-email" placeholder="Business Email" required />
+              <div class="form-group">
+        <label>Profile Photo / Logo Link (Optional)</label>
+        <input type="url" id="biz-photo" placeholder="Paste image link (https://...) or leave blank" />
+              </div>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;">Publish Listing Now</button>
     </form>
@@ -437,22 +441,35 @@ let query = db.from("businesses")
       return;
     }
 
-        list.innerHTML = data.map(b => `
-      <div class="biz-card" style="background:#FFFFFF; border:1px solid #E7E5E4; border-radius:22px; padding:22px; box-shadow:0 6px 20px rgba(28,25,23,0.04);">
+            list.innerHTML = data.map(b => {
+      const expText = b.experience_years ? (/year|yr/i.test(b.experience_years) ? b.experience_years : `${b.experience_years} Years`) : '5+ Years';
+      const initials = (b.business_name || 'BS').slice(0, 2).toUpperCase();
+      const avatarHtml = b.photo_url
+        ? `<img src="${b.photo_url}" alt="${b.business_name}" style="width:54px; height:54px; border-radius:16px; object-fit:cover; border:1px solid #E7E5E4; flex-shrink:0;" onerror="this.style.display='none'" />`
+        : `<div style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,#FFF1EB,#FED7AA); color:#C2410C; font-weight:800; font-size:1.1rem; display:flex; align-items:center; justify-content:center; border:1px solid #FED7AA; flex-shrink:0;">${initials}</div>`;
+
+      return `
+      <div class="biz-card" style="background:#FFFFFF; border:1px solid #E7E5E4; border-radius:22px; padding:20px; box-shadow:0 8px 24px rgba(28,25,23,0.05);">
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
             <span style="font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${b.plan_type === 'pro' ? '#FFF1EB' : '#F5F5F4'}; color:${b.plan_type === 'pro' ? '#C2410C' : '#57534E'}; border:1px solid ${b.plan_type === 'pro' ? '#FED7AA' : '#E7E5E4'};">
               ${b.plan_type === 'pro' ? '★ FEATURED PRO' : '✓ VERIFIED'}
             </span>
-            <span style="font-size:0.8rem; font-weight:800; color:#1C1917; background:#FAF8F5; padding:4px 10px; border-radius:99px; border:1px solid #E7E5E4;">
-              ${b.fee_info || 'Direct Booking'}
+            <span style="font-size:0.78rem; font-weight:800; color:#1C1917; background:#FAF8F5; padding:4px 11px; border-radius:99px; border:1px solid #E7E5E4;">
+              Fees: ${b.fee_info || 'Direct Booking'}
             </span>
           </div>
 
-          <h4 style="font-size:1.15rem; font-weight:800; color:#1C1917; letter-spacing:-0.3px;">${b.business_name}</h4>
-          <p style="color:#E85D2A; font-size:0.86rem; font-weight:700; margin:3px 0;">${b.sub_specialty} • <span style="color:#57534E; font-weight:600;">${b.experience_years || 'Experienced'}</span></p>
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            ${avatarHtml}
+            <div>
+              <h4 style="font-size:1.12rem; font-weight:800; color:#1C1917; letter-spacing:-0.3px; line-height:1.25;">${b.business_name}</h4>
+              <p style="color:#E85D2A; font-size:0.84rem; font-weight:700; margin-top:2px;">${b.sub_specialty}</p>
+              <p style="color:#57534E; font-size:0.8rem; font-weight:600; margin-top:2px;">Experience: ${expText}</p>
+            </div>
+          </div>
 
-          <div style="margin:12px 0; padding:10px 12px; border-radius:12px; background:#FAF8F5; border:1px solid #E7E5E4; font-size:0.82rem; color:#57534E;">
+          <div style="margin:12px 0; padding:10px 12px; border-radius:14px; background:#FAF8F5; border:1px solid #E7E5E4; font-size:0.82rem; color:#57534E;">
             <div>📍 ${b.city}, ${b.state} (${b.pincode})</div>
             <div style="color:#15803D; font-weight:700; margin-top:4px;">● Slots Available Today</div>
           </div>
@@ -462,8 +479,8 @@ let query = db.from("businesses")
           <a href="tel:+91${b.phone}" class="btn btn-outline" style="padding:11px 16px; font-size:0.86rem; text-decoration:none;" title="Call">📞</a>
           <button class="btn btn-primary" style="flex:1; padding:11px 16px; font-size:0.88rem;" onclick="openDirectBooking('${b.id}','${b.business_name}','${b.phone}','${b.pincode}')">Book Appointment →</button>
         </div>
-      </div>
-    `).join("");
+      </div>`;
+    }).join("");
   }
 
   function openDirectBooking(id, name, phone, pin) {
@@ -523,6 +540,7 @@ let query = db.from("businesses")
       sub_specialty: document.getElementById("biz-spec").value,
       experience_years: document.getElementById("biz-exp").value.trim() || "5+ Yrs Exp",
       fee_info: document.getElementById("biz-fee").value.trim() || "Direct Visit",
+            photo_url: document.getElementById("biz-photo").value.trim(),
       pincode: document.getElementById("biz-pin").value,
       city: document.getElementById("biz-city").value,
       state: document.getElementById("biz-state").value,

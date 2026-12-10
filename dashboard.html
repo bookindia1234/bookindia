@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Partner Dashboard — BookSetu</title>
+  <title>Partner Dashboard — BookingSite</title>
   <link href="https://googleapis.com" rel="stylesheet" />
-  <script>
-    document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');
-  </script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg: #FAF8F5;
@@ -32,17 +30,17 @@
     }
     .brand-name { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.4px; }
     .btn {
-      padding: 11px 18px; border-radius: 999px; border: none; cursor: pointer;
-      font-weight: 700; font-size: 0.88rem; transition: 0.2s;
+      padding: 10px 16px; border-radius: 999px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-primary { background: var(--accent); color: #ffffff; box-shadow: 0 6px 18px rgba(232, 93, 42, 0.22); }
-    .btn-green { background: #15803D; color: #ffffff; text-decoration: none; display: inline-block; font-size: 0.8rem; padding: 8px 14px; border-radius: 999px; font-weight: 700; }
-    .btn-danger { background: #FEF2F2; color: #DC2626; font-size: 0.8rem; padding: 8px 14px; border-radius: 999px; border: 1px solid #FECACA; }
+    .btn-green { background: #15803D; color: #ffffff; text-decoration: none; font-size: 0.8rem; padding: 8px 14px; border-radius: 999px; font-weight: 700; }
+    .btn-danger { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
     .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--ink); text-decoration: none; }
-    .container { max-width: 960px; margin: 28px auto; padding: 0 5%; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 5% 60px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-      padding: 24px; box-shadow: 0 8px 24px rgba(28, 25, 23, 0.04); margin-bottom: 18px;
+      padding: 22px; box-shadow: 0 8px 24px rgba(28, 25, 23, 0.04); margin-bottom: 16px;
     }
     input, select {
       width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
@@ -50,141 +48,130 @@
     }
     input:focus, select:focus { border-color: var(--accent); }
     label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-    .tab-btn { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-weight: 700; font-size: 0.85rem; cursor: pointer; color: var(--ink); }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .appt-card {
       background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; margin-bottom: 12px; display: flex; flex-wrap: wrap;
+      padding: 16px; margin-top: 12px; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 12px;
     }
-    .branch-pill {
-      display: inline-block; background: var(--accent-soft); color: #C2410C; border: 1px solid #FED7AA;
-      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; margin-bottom: 6px;
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(28, 25, 23, 0.55);
+      backdrop-filter: blur(6px); z-index: 50; justify-content: center; align-items: center; padding: 14px;
     }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 24px; width: 100%; max-width: 460px; position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .close-btn { position: absolute; top: 14px; right: 18px; background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
   </style>
 </head>
 <body>
 <header>
   <a href="index.html" class="brand-wrap">
     <div class="brand-badge">BS</div>
-    <span class="brand-name">BookSetu <small style="font-weight:600;color:#57534E;font-size:0.82rem;">Partner</small></span>
+    <span class="brand-name">BookingSite <small style="font-weight:600;color:#57534E;font-size:0.82rem;">Partner</small></span>
   </a>
   <div style="display:flex; gap:8px;">
     <a href="index.html" class="btn btn-outline">← Main Site</a>
     <button class="btn btn-outline" id="logout-btn" style="display:none;" onclick="location.reload()">Logout</button>
   </div>
 </header>
-
 <div class="container">
-  <!-- Login Card -->
   <div class="card" id="login-card" style="max-width:430px; margin: 40px auto; text-align:center;">
     <div class="brand-badge" style="margin:0 auto 14px; width:46px; height:46px; font-size:1.1rem;">BS</div>
-    <h2 style="font-size:1.5rem; font-weight:800; letter-spacing:-0.4px; margin-bottom:6px;">Partner Login</h2>
+    <h2 style="font-size:1.5rem; font-weight:800; letter-spacing:-0.4px; margin-bottom:6px;">BookingSite Partner Login</h2>
     <p style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;">Enter your registered WhatsApp Number or Email to manage all your branches & appointments.</p>
-    <input type="text" id="login-id" placeholder="e.g. 1234567890 or email@gmail.com" />
-    <button class="btn btn-primary" style="width:100%;" onclick="loginBusiness()">Open My Dashboard →</button>
+    <input type="text" id="login-id" placeholder="e.g. 7211107297 or email@gmail.com" />
+    <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="loginBusiness()">Open My Dashboard →</button>
     <p id="login-err" style="color:#DC2626; font-size:0.85rem; margin-top:10px;"></p>
   </div>
 
-  <!-- Main Multi-Branch Dashboard -->
-    <div id="dash-view" style="display:none;">
-    <!-- Subscription Expired / Inactive Banner -->
+  <div id="dash-view" style="display:none;">
     <div id="sub-expired-banner" style="display:none; background:#FEF2F2; border:1px solid #FECACA; border-radius:20px; padding:22px; margin-bottom:18px;">
       <h3 style="color:#DC2626; font-weight:800; margin-bottom:6px;">⚠️ Your Subscription is Inactive or Over</h3>
       <p style="color:#7F1D1D; font-size:0.9rem; line-height:1.5; margin-bottom:14px;">
-        Your business is currently hidden from customer searches and cannot receive new appointments. Activate a 30-day plan now to unlock all benefits.
+        Your businesses are currently hidden from customer searches and cannot receive new appointments. Activate a 30-day plan now to unlock all benefits.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:10px;">
-        <a href="https://payments.cashfree.com/forms/bookingsite-basic-999" target="_blank" class="btn btn-outline" style="border-color:#DC2626; color:#DC2626;">Activate Basic Plan (₹999/mo)</a>
-        <a href="https://payments.cashfree.com/forms/bookingsite-pro-1999" target="_blank" class="btn btn-primary">Activate Pro Plan (₹1,999/mo)</a>
+        <a href="https://cashfree.com" target="_blank" class="btn btn-outline" style="border-color:#DC2626; color:#DC2626;">Activate Basic Plan (₹999/mo)</a>
+        <a href="https://cashfree.com" target="_blank" class="btn btn-primary">Activate Pro Plan (₹1,999/mo)</a>
       </div>
-    </div>
-      
-    <div class="tabs">
-      <button class="tab-btn active" id="tab-appts" onclick="switchTab('appts')">📅 Appointments</button>
-      <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">⚙️ My Profile & Branches</button>
-      <button class="tab-btn" id="tab-add" onclick="switchTab('add')">+ Add Branch / Business</button>
     </div>
 
-    <!-- TAB 1: Appointments -->
-    <div id="sec-appts" class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
-        <div>
-          <h3 id="welcome-title" style="font-weight:800;">Incoming Appointments</h3>
-          <p style="color:var(--muted); font-size:0.85rem;" id="branch-summary"></p>
-        </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <select id="branch-filter" style="margin:0; width:auto;" onchange="renderAppointments()">
-            <option value="all">All Locations / Branches</option>
-          </select>
-          <button class="btn btn-outline" onclick="loginBusiness()">↻</button>
-        </div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+      <div>
+        <h2 id="welcome-title" style="font-size:1.45rem; font-weight:800; letter-spacing:-0.4px;">My Locations & Businesses</h2>
+        <p id="branch-summary" style="color:var(--muted); font-size:0.88rem;"></p>
       </div>
-      <div id="appointments-list"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="document.getElementById('add-modal').style.display='flex'">+ Add New Branch</button>
+        <button class="btn btn-outline" onclick="loginBusiness()" title="Refresh">↻</button>
+      </div>
     </div>
 
-    <!-- TAB 2: Edit Profile & Contact Info -->
-    <div id="sec-profile" class="card" style="display:none;">
-      <h3 style="margin-bottom:12px; font-weight:800;">Edit Business Profile & Contact Details</h3>
-      <label>Select Branch / Business to Edit</label>
-      <select id="edit-branch-select" onchange="populateEditForm()"></select>
+    <div id="branches-container"></div>
+  </div>
+</div>
 
-      <label>Business / Branch Name</label>
-      <input type="text" id="edit-name" />
-      <label>Specialty / Services</label>
-      <input type="text" id="edit-spec" />
-      <div style="display:flex; gap:10px;">
-        <div style="flex:1;"><label>Experience</label><input type="text" id="edit-exp" /></div>
-        <div style="flex:1;"><label>Consultation / Visit Fee</label><input type="text" id="edit-fee" /></div>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="edit-pin" maxlength="6" /></div>
-        <div style="flex:1;"><label>City</label><input type="text" id="edit-city" /></div>
-        <div style="flex:1;"><label>State</label><input type="text" id="edit-state" /></div>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <div style="flex:1;"><label>WhatsApp Number (10-Digit)</label><input type="tel" id="edit-phone" maxlength="10" /></div>
-        <div style="flex:1;"><label>Owner Email</label><input type="email" id="edit-email" /></div>
-      </div>
-            <label>Change Profile Photo / Logo (Optional)</label>
-      <input type="file" id="edit-photo" accept="image/*" />
-      <button class="btn btn-primary" style="width:100%;" onclick="saveProfileChanges()">Save Profile Changes</button>
-            <button class="btn btn-danger" style="width:100%; margin-top:10px; padding:12px; font-size:0.88rem;" onclick="deleteCurrentBranch()">🗑️ Delete This Branch / Business</button>
+<div class="modal" id="edit-modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="document.getElementById('edit-modal').style.display='none'">&times;</button>
+    <h3 style="margin-bottom:14px; font-weight:800;">Edit Branch Details</h3>
+    <input type="hidden" id="edit-idx" />
+    <label>Business / Branch Name</label>
+    <input type="text" id="edit-name" />
+    <label>Specialty / Services</label>
+    <input type="text" id="edit-spec" />
+    <div style="display:flex; gap:10px;">
+      <div style="flex:1;"><label>Experience</label><input type="text" id="edit-exp" /></div>
+      <div style="flex:1;"><label>Consultation / Visit Fee</label><input type="text" id="edit-fee" /></div>
     </div>
+    <div style="display:flex; gap:10px;">
+      <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="edit-pin" maxlength="6" /></div>
+      <div style="flex:1;"><label>City</label><input type="text" id="edit-city" /></div>
+      <div style="flex:1;"><label>State</label><input type="text" id="edit-state" /></div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <div style="flex:1;"><label>WhatsApp Number</label><input type="tel" id="edit-phone" maxlength="10" /></div>
+      <div style="flex:1;"><label>Owner Email</label><input type="email" id="edit-email" /></div>
+    </div>
+    <label>Change Profile Photo / Logo (Optional)</label>
+    <input type="file" id="edit-photo" accept="image/*" />
+    <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="saveProfileChanges()">Save Changes</button>
+  </div>
+</div>
 
-    <!-- TAB 3: Add Another Location or Business -->
-    <div id="sec-add" class="card" style="display:none;">
-      <h3 style="margin-bottom:8px; font-weight:800;">Add Another Branch Location or Business</h3>
-      <p style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;">This branch will automatically link to your same login account.</p>
-      <label>Business / Branch Name</label>
-      <input type="text" id="new-name" placeholder="e.g. City Care Hospital - Vapi Branch" />
-      <label>Category</label>
-      <select id="new-cat">
-        <option>Hospitals & Clinics</option><option>Nutritionists & Dietitians</option>
-        <option>Spa & Grooming</option><option>Gyms & Fitness</option>
-        <option>Schools & Education</option><option>Real Estate</option>
-        <option>Studios</option><option>Astrology & Spiritual</option><option>Lawyers & Legal</option>
-      </select>
-      <label>Specialty / Service</label>
-      <input type="text" id="new-spec" placeholder="e.g. Dental & Eye Care" />
-      <div style="display:flex; gap:10px;">
-        <div style="flex:1;"><label>Experience</label><input type="text" id="new-exp" placeholder="e.g. 8 Yrs Exp" /></div>
-        <div style="flex:1;"><label>Starting Fee</label><input type="text" id="new-fee" placeholder="e.g. ₹300 Fee" /></div>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="new-pin" maxlength="6" oninput="autoFillNewCity(this.value)" /></div>
-        <div style="flex:1;"><label>City</label><input type="text" id="new-city" /></div>
-        <div style="flex:1;"><label>State</label><input type="text" id="new-state" /></div>
-      </div>
-      <label>Branch WhatsApp Number (10-Digit)</label>
-      <input type="tel" id="new-phone" maxlength="10" />
-      <button class="btn btn-primary" style="width:100%;" onclick="addNewBranch()">+ Publish New Branch Location</button>
+<div class="modal" id="add-modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="document.getElementById('add-modal').style.display='none'">&times;</button>
+    <h3 style="margin-bottom:6px; font-weight:800;">Add Another Branch / Business</h3>
+    <p style="color:var(--muted); font-size:0.84rem; margin-bottom:14px;">Automatically links to your BookingSite account.</p>
+    <label>Business / Branch Name</label>
+    <input type="text" id="new-name" placeholder="e.g. City Care Hospital - Silvassa Branch" />
+    <label>Category</label>
+    <select id="new-cat">
+      <option>Hospitals & Clinics</option><option>Nutritionists & Dietitians</option>
+      <option>Spa & Grooming</option><option>Gyms & Fitness</option>
+      <option>Schools & Education</option><option>Real Estate</option>
+      <option>Studios</option><option>Astrology & Spiritual</option><option>Lawyers & Legal</option>
+    </select>
+    <label>Specialty / Service</label>
+    <input type="text" id="new-spec" placeholder="e.g. Dental & Eye Care" />
+    <div style="display:flex; gap:10px;">
+      <div style="flex:1;"><label>Experience</label><input type="text" id="new-exp" placeholder="e.g. 8 Years" /></div>
+      <div style="flex:1;"><label>Starting Fee</label><input type="text" id="new-fee" placeholder="e.g. ₹300" /></div>
     </div>
+    <div style="display:flex; gap:10px;">
+      <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="new-pin" maxlength="6" oninput="autoFillNewCity(this.value)" /></div>
+      <div style="flex:1;"><label>City</label><input type="text" id="new-city" /></div>
+      <div style="flex:1;"><label>State</label><input type="text" id="new-state" /></div>
+    </div>
+    <label>Branch WhatsApp Number (10-Digit)</label>
+    <input type="tel" id="new-phone" maxlength="10" />
+    <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="addNewBranch()">+ Publish New Branch Location</button>
   </div>
 </div>
 <script>
-  const SUPABASE_URL = "https://lizpeqtrcolscqahrkrv" + ".supabase.co";
+  const SUPABASE_URL = "https://supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0.cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -192,18 +179,11 @@
   let myAppointments = [];
   let ownerEmailGlobal = "";
 
-  function switchTab(tab) {
-    ["appts", "profile", "add"].forEach(t => {
-      document.getElementById("sec-" + t).style.display = (t === tab) ? "block" : "none";
-      document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-    });
-  }
-
   async function loginBusiness() {
     const val = document.getElementById("login-id").value.trim();
     const errBox = document.getElementById("login-err");
     if (!val) { errBox.innerText = "Please enter your phone or email."; return; }
-    errBox.innerText = "Loading your account...";
+    errBox.innerText = "Loading your locations...";
 
     const { data: initialMatch, error } = await db.from("businesses").select("*").or(`phone.eq.${val},owner_email.eq.${val}`);
     if (error || !initialMatch || initialMatch.length === 0) {
@@ -218,81 +198,96 @@
     document.getElementById("login-card").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
     document.getElementById("logout-btn").style.display = "inline-block";
-
-    document.getElementById("welcome-title").innerText = `Welcome, ${myBusinesses[0].business_name}`;
-    document.getElementById("branch-summary").innerText = `Managing ${myBusinesses.length} registered location(s) / business(es)`;
-
-    const filterSel = document.getElementById("branch-filter");
-    const editSel = document.getElementById("edit-branch-select");
-    filterSel.innerHTML = `<option value="all">All Locations (${myBusinesses.length})</option>`;
-    editSel.innerHTML = "";
-
-    myBusinesses.forEach((b, idx) => {
-      const label = `${b.business_name} — ${b.city} (${b.pincode})`;
-      filterSel.innerHTML += `<option value="${b.id}">${label}</option>`;
-      editSel.innerHTML += `<option value="${idx}">${label}</option>`;
-    });
-
+    document.getElementById("branch-summary").innerText = `Showing all ${myBusinesses.length} registered location(s) / business(es)`;
     document.getElementById("new-phone").value = myBusinesses[0].phone;
-    populateEditForm();
 
-        const now = new Date();
+    const now = new Date();
     const activeBranches = myBusinesses.filter(b => b.is_verified && b.plan_expires_at && new Date(b.plan_expires_at) > now);
     const banner = document.getElementById("sub-expired-banner");
-    const listBox = document.getElementById("appointments-list");
 
     if (activeBranches.length === 0) {
       banner.style.display = "block";
       myAppointments = [];
-      listBox.innerHTML = `<div style="text-align:center; padding:28px 16px; color:#57534E;">
-        <p style="font-weight:700; color:#1C1917; margin-bottom:4px;">Appointments Locked</p>
-        <p style="font-size:0.86rem;">Your subscription is over or pending activation. Choose a plan above to start receiving appointments.</p>
-      </div>`;
-      return;
+    } else {
+      banner.style.display = "none";
+      const ids = activeBranches.map(b => b.id);
+      const { data: appts } = await db.from("appointments").select("*").in("business_id", ids).order("created_at", { ascending: false });
+      myAppointments = appts || [];
     }
 
-    banner.style.display = "none";
-    const ids = activeBranches.map(b => b.id);
-    const { data: appts } = await db.from("appointments").select("*").in("business_id", ids).order("created_at", { ascending: false });
-    myAppointments = appts || [];
-    renderAppointments();
+    renderAllBranches();
   }
-  
-    function renderAppointments() {
-    const selectedBranch = document.getElementById("branch-filter").value;
-    const filtered = selectedBranch === "all" ? myAppointments : myAppointments.filter(a => a.business_id === selectedBranch);
-    const listBox = document.getElementById("appointments-list");
 
-    if (filtered.length === 0) {
-      listBox.innerHTML = `<p style="color:#57534E; text-align:center; padding:20px;">No appointments in this location yet.</p>`;
-      return;
-    }
+  function renderAllBranches() {
+    const container = document.getElementById("branches-container");
+    const now = new Date();
 
-    listBox.innerHTML = filtered.map(a => {
-      const biz = myBusinesses.find(b => b.id === a.business_id) || myBusinesses[0];
-      const msg = encodeURIComponent(`Hello ${a.customer_name}, your appointment at ${biz.business_name} (${biz.city}) for ${a.sub_specialty} on ${a.appointment_date} at ${a.time_slot} is confirmed!`);
+    container.innerHTML = myBusinesses.map((b, idx) => {
+      const isActive = b.is_verified && b.plan_expires_at && new Date(b.plan_expires_at) > now;
+      const branchAppts = myAppointments.filter(a => a.business_id === b.id);
+      const initials = (b.business_name || "BS").slice(0, 2).toUpperCase();
+      const avatarHtml = b.photo_url
+        ? `<img src="${b.photo_url}" style="width:48px; height:48px; border-radius:14px; object-fit:cover; border:1px solid #E7E5E4; flex-shrink:0;" onerror="this.style.display='none'" />`
+        : `<div style="width:48px; height:48px; border-radius:14px; background:#FFF1EB; color:#C2410C; font-weight:800; display:flex; align-items:center; justify-content:center; border:1px solid #FED7AA; flex-shrink:0;">${initials}</div>`;
+
+      const apptsHtml = !isActive
+        ? `<p style="color:#DC2626; font-size:0.85rem; font-weight:600; margin-top:10px;">⚠️ Subscription inactive or expired. Activate your plan above to receive appointments here.</p>`
+        : branchAppts.length === 0
+        ? `<p style="color:#57534E; font-size:0.86rem; margin-top:10px;">No appointments booked for this location yet.</p>`
+        : branchAppts.map(a => {
+            const msg = encodeURIComponent(`Hello ${a.customer_name}, your appointment at ${b.business_name} (${b.city}) for ${a.sub_specialty} on ${a.appointment_date} at ${a.time_slot} is confirmed!`);
+            return `
+              <div class="appt-card">
+                <div>
+                  <h4 style="font-size:1rem;">${a.customer_name} <span style="color:#57534E;font-weight:400;">(${a.customer_phone})</span></h4>
+                  <p style="color:#E85D2A; font-size:0.85rem; font-weight:700; margin:3px 0;">${a.sub_specialty} • ${a.service_mode}</p>
+                  <p style="color:#1C1917; font-size:0.84rem;">📅 <b>${a.appointment_date}</b> at <b>${a.time_slot}</b></p>
+                  <p style="color:#57534E; font-size:0.8rem; margin-top:3px;">Notes: ${a.extra_details || "None"}</p>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <a class="btn-green" target="_blank" href="https://wa.me{a.customer_phone}?text=${msg}">WhatsApp</a>
+                  <button class="btn btn-danger" style="padding:8px 14px; font-size:0.8rem;" onclick="removeAppt('${a.id}')">Delete</button>
+                </div>
+              </div>`;
+          }).join("");
+
       return `
-        <div class="appt-card" id="row-${a.id}">
-          <div>
-            <span class="branch-pill">🏢 ${biz.business_name} • ${biz.city} (${biz.pincode})</span>
-            <h4 style="font-size:1.05rem;">${a.customer_name} <span style="color:#57534E;font-weight:400;">(${a.customer_phone})</span></h4>
-            <p style="color:#E85D2A; font-size:0.88rem; font-weight:700; margin:4px 0;">${a.sub_specialty} • ${a.service_mode}</p>
-            <p style="color:#1C1917; font-size:0.85rem;">📅 <b>${a.appointment_date}</b> at <b>${a.time_slot}</b></p>
-            <p style="color:#57534E; font-size:0.82rem; margin-top:4px;">Notes: ${a.extra_details || "None"}</p>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              ${avatarHtml}
+              <div>
+                <h3 style="font-size:1.15rem; font-weight:800;">${b.business_name}</h3>
+                <p style="color:#E85D2A; font-size:0.85rem; font-weight:700;">${b.sub_specialty} • ${b.category}</p>
+                <p style="color:#57534E; font-size:0.82rem; margin-top:2px;">📍 ${b.city}, ${b.state} (${b.pincode}) • 📞 ${b.phone}</p>
+              </div>
+            </div>
+            <span style="font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${isActive ? '#DCFCE7' : '#FEF2F2'}; color:${isActive ? '#15803D' : '#DC2626'};">
+              ${isActive ? '● ACTIVE' : '● INACTIVE'}
+            </span>
           </div>
-          <div style="display:flex; gap:8px;">
-            <a class="btn-green" target="_blank" href="https://wa.me/91{a.customer_phone}?text=${msg}">WhatsApp</a>
-            <button class="btn btn-danger" onclick="removeAppt('${a.id}')">Delete</button>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+            <button class="btn btn-primary" onclick="toggleBranchAppts('appts-box-${b.id}')">📅 Appointments (${branchAppts.length})</button>
+            <button class="btn btn-outline" onclick="openEditModal(${idx})">✏️ Edit Details</button>
+            <button class="btn btn-danger" onclick="deleteBranchById('${b.id}', '${b.business_name.replace(/'/g, "\\'")}', '${b.city}')">🗑️ Delete</button>
           </div>
-        </div>
-      `;
+
+          <div id="appts-box-${b.id}" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
+            <h4 style="font-size:0.9rem; font-weight:800; color:var(--muted);">Appointments for ${b.business_name} (${b.city})</h4>
+            ${apptsHtml}
+          </div>
+        </div>`;
     }).join("");
   }
+    function toggleBranchAppts(boxId) {
+    const el = document.getElementById(boxId);
+    el.style.display = (el.style.display === "none") ? "block" : "none";
+  }
 
-  function populateEditForm() {
-    const idx = document.getElementById("edit-branch-select").value;
+  function openEditModal(idx) {
     const b = myBusinesses[idx];
-    if (!b) return;
+    document.getElementById("edit-idx").value = idx;
     document.getElementById("edit-name").value = b.business_name;
     document.getElementById("edit-spec").value = b.sub_specialty;
     document.getElementById("edit-exp").value = b.experience_years || "";
@@ -303,10 +298,11 @@
     document.getElementById("edit-phone").value = b.phone;
     document.getElementById("edit-email").value = b.owner_email;
     document.getElementById("edit-photo").value = "";
+    document.getElementById("edit-modal").style.display = "flex";
   }
 
-    async function saveProfileChanges() {
-    const idx = document.getElementById("edit-branch-select").value;
+  async function saveProfileChanges() {
+    const idx = document.getElementById("edit-idx").value;
     const b = myBusinesses[idx];
 
     let finalPhotoUrl = b.photo_url || "";
@@ -316,10 +312,7 @@
       const ext = file.name.split(".").pop();
       const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
       const { error: upErr } = await db.storage.from("avatars").upload(fileName, file);
-      if (upErr) {
-        alert("Photo upload error: " + upErr.message);
-        return;
-      }
+      if (upErr) { alert("Photo upload error: " + upErr.message); return; }
       const { data: pubUrl } = db.storage.from("avatars").getPublicUrl(fileName);
       finalPhotoUrl = pubUrl.publicUrl;
     }
@@ -337,32 +330,29 @@
       photo_url: finalPhotoUrl
     };
     const { error } = await db.from("businesses").update(updates).eq("id", b.id);
-    if (error) { alert("Error updating profile: " + error.message); return; }
-    alert("✅ Profile, photo & contact details updated!");
+    if (error) { alert("Error updating: " + error.message); return; }
+    document.getElementById("edit-modal").style.display = "none";
+    alert("✅ Branch updated!");
     document.getElementById("login-id").value = updates.phone;
     loginBusiness();
-    }
-  async function deleteCurrentBranch() {
-    const idx = document.getElementById("edit-branch-select").value;
-    const b = myBusinesses[idx];
-    if (!b) return;
-    if (!confirm(`Are you sure you want to permanently delete "${b.business_name} (${b.city})"? Customers will no longer see it.`)) return;
+  }
 
-    await db.from("appointments").delete().eq("business_id", b.id);
-    const { error } = await db.from("businesses").delete().eq("id", b.id);
-    if (error) { alert("Error deleting branch: " + error.message); return; }
-
-    alert("🗑️ Branch deleted! It is no longer visible to customers.");
+  async function deleteBranchById(id, name, city) {
+    if (!confirm(`Permanently delete "${name} (${city})"? Customers will no longer see it.`)) return;
+    await db.from("appointments").delete().eq("business_id", id);
+    const { error } = await db.from("businesses").delete().eq("id", id);
+    if (error) { alert("Error deleting: " + error.message); return; }
+    alert("🗑️ Branch deleted!");
     if (myBusinesses.length <= 1) {
       location.reload();
     } else {
       loginBusiness();
     }
   }
-  
+
   async function autoFillNewCity(pin) {
     if (pin.length === 6) {
-      const res = await fetch("https://api.postalpincode.in" + "/pincode/" + pin);
+      const res = await fetch("https://postalpincode.in" + pin);
       const data = await res.json();
       if (data[0].Status === "Success") {
         document.getElementById("new-city").value = data[0].PostOffice[0].District;
@@ -377,21 +367,21 @@
       business_name: document.getElementById("new-name").value.trim(),
       category: document.getElementById("new-cat").value,
       sub_specialty: document.getElementById("new-spec").value.trim(),
-      experience_years: document.getElementById("new-exp").value.trim() || "5+ Yrs Exp",
+      experience_years: document.getElementById("new-exp").value.trim() || "5+ Years",
       fee_info: document.getElementById("new-fee").value.trim() || "Direct Visit",
       pincode: document.getElementById("new-pin").value.trim(),
       city: document.getElementById("new-city").value.trim(),
       state: document.getElementById("new-state").value.trim(),
       phone: document.getElementById("new-phone").value.trim(),
       owner_email: ownerEmailGlobal,
-            is_verified: myBusinesses[0].is_verified,
+      is_verified: myBusinesses[0].is_verified,
       plan_expires_at: myBusinesses[0].plan_expires_at
     };
     if (!newBiz.business_name || !newBiz.pincode || !newBiz.phone) { alert("Please fill all branch fields."); return; }
     const { error } = await db.from("businesses").insert([newBiz]);
     if (error) { alert("Error adding branch: " + error.message); return; }
-    alert("🎉 New branch location published across India!");
-    switchTab("appts");
+    document.getElementById("add-modal").style.display = "none";
+    alert("🎉 New branch added!");
     loginBusiness();
   }
 
@@ -400,7 +390,7 @@
     const { error } = await db.from("appointments").delete().eq("id", id);
     if (!error) {
       myAppointments = myAppointments.filter(a => a.id !== id);
-      renderAppointments();
+      renderAllBranches();
     }
   }
 </script>

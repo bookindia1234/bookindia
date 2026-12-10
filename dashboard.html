@@ -88,7 +88,19 @@
   </div>
 
   <!-- Main Multi-Branch Dashboard -->
-  <div id="dash-view" style="display:none;">
+    <div id="dash-view" style="display:none;">
+    <!-- Subscription Expired / Inactive Banner -->
+    <div id="sub-expired-banner" style="display:none; background:#FEF2F2; border:1px solid #FECACA; border-radius:20px; padding:22px; margin-bottom:18px;">
+      <h3 style="color:#DC2626; font-weight:800; margin-bottom:6px;">⚠️ Your Subscription is Inactive or Over</h3>
+      <p style="color:#7F1D1D; font-size:0.9rem; line-height:1.5; margin-bottom:14px;">
+        Your business is currently hidden from customer searches and cannot receive new appointments. Activate a 30-day plan now to unlock all benefits.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <a href="https://payments.cashfree.com/forms/bookingsite-basic-999" target="_blank" class="btn btn-outline" style="border-color:#DC2626; color:#DC2626;">Activate Basic Plan (₹999/mo)</a>
+        <a href="https://payments.cashfree.com/forms/bookingsite-pro-1999" target="_blank" class="btn btn-primary">Activate Pro Plan (₹1,999/mo)</a>
+      </div>
+    </div>
+      
     <div class="tabs">
       <button class="tab-btn active" id="tab-appts" onclick="switchTab('appts')">📅 Appointments</button>
       <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">⚙️ My Profile & Branches</button>
@@ -221,11 +233,28 @@
     document.getElementById("new-phone").value = myBusinesses[0].phone;
     populateEditForm();
 
-    const ids = myBusinesses.map(b => b.id);
+        const now = new Date();
+    const activeBranches = myBusinesses.filter(b => b.is_verified && b.plan_expires_at && new Date(b.plan_expires_at) > now);
+    const banner = document.getElementById("sub-expired-banner");
+    const listBox = document.getElementById("appointments-list");
+
+    if (activeBranches.length === 0) {
+      banner.style.display = "block";
+      myAppointments = [];
+      listBox.innerHTML = `<div style="text-align:center; padding:28px 16px; color:#57534E;">
+        <p style="font-weight:700; color:#1C1917; margin-bottom:4px;">Appointments Locked</p>
+        <p style="font-size:0.86rem;">Your subscription is over or pending activation. Choose a plan above to start receiving appointments.</p>
+      </div>`;
+      return;
+    }
+
+    banner.style.display = "none";
+    const ids = activeBranches.map(b => b.id);
     const { data: appts } = await db.from("appointments").select("*").in("business_id", ids).order("created_at", { ascending: false });
     myAppointments = appts || [];
     renderAppointments();
   }
+  
     function renderAppointments() {
     const selectedBranch = document.getElementById("branch-filter").value;
     const filtered = selectedBranch === "all" ? myAppointments : myAppointments.filter(a => a.business_id === selectedBranch);
@@ -317,7 +346,8 @@
       state: document.getElementById("new-state").value.trim(),
       phone: document.getElementById("new-phone").value.trim(),
       owner_email: ownerEmailGlobal,
-      is_verified: myBusinesses[0].plan_type === "pro"
+            is_verified: myBusinesses[0].is_verified,
+      plan_expires_at: myBusinesses[0].plan_expires_at
     };
     if (!newBiz.business_name || !newBiz.pincode || !newBiz.phone) { alert("Please fill all branch fields."); return; }
     const { error } = await db.from("businesses").insert([newBiz]);

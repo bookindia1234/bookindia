@@ -520,11 +520,19 @@
       state: document.getElementById("biz-state").value,
       phone: document.getElementById("biz-phone").value,
       owner_email: document.getElementById("biz-email").value,
-      is_verified: document.getElementById("biz-plan").value === "pro"
-    };
-    const { error } = await db.from("businesses").insert([bizData]);
-    if (error) { alert("Error: " + error.message); return; }
-    alert("Business Listed! Customers can now find you and send appointments directly.");
+          is_verified: false
+  };
+  const { error } = await db.from("businesses").insert([bizData]);
+  if (error) { alert("Error: " + error.message); return; }
+
+  if (bizData.plan_type === "basic") {
+    alert("Details saved! Redirecting to Cashfree for the ₹999 Basic Plan...");
+    window.location.href = "https://payments.cashfree.com/forms/creator-membership";
+  } else if (bizData.plan_type === "pro") {
+    alert("Details saved! Redirecting to Cashfree for the ₹1999 Pro Plan...");
+    window.location.href = "https://payments.cashfree.com/forms/business-deal";
+  } else {
+    alert("Business Listed!");
     closeModal("biz-modal");
   }
 

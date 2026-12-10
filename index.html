@@ -561,7 +561,9 @@ let query = db.from("businesses")
       state: document.getElementById("biz-state").value,
       phone: document.getElementById("biz-phone").value,
       owner_email: document.getElementById("biz-email").value,
-          is_verified: false
+                is_verified: true,
+      plan_expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+      
   };
   const { error } = await db.from("businesses").insert([bizData]);
   if (error) { alert("Error: " + error.message); return; }

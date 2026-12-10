@@ -147,6 +147,8 @@
         <div style="flex:1;"><label>WhatsApp Number (10-Digit)</label><input type="tel" id="edit-phone" maxlength="10" /></div>
         <div style="flex:1;"><label>Owner Email</label><input type="email" id="edit-email" /></div>
       </div>
+            <label>Change Profile Photo / Logo (Optional)</label>
+      <input type="file" id="edit-photo" accept="image/*" />
       <button class="btn btn-primary" style="width:100%;" onclick="saveProfileChanges()">Save Profile Changes</button>
     </div>
 
@@ -299,11 +301,28 @@
     document.getElementById("edit-state").value = b.state;
     document.getElementById("edit-phone").value = b.phone;
     document.getElementById("edit-email").value = b.owner_email;
+    document.getElementById("edit-photo").value = "";
   }
 
-  async function saveProfileChanges() {
+    async function saveProfileChanges() {
     const idx = document.getElementById("edit-branch-select").value;
     const b = myBusinesses[idx];
+
+    let finalPhotoUrl = b.photo_url || "";
+    const photoInput = document.getElementById("edit-photo");
+    if (photoInput && photoInput.files && photoInput.files[0]) {
+      const file = photoInput.files[0];
+      const ext = file.name.split(".").pop();
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: upErr } = await db.storage.from("avatars").upload(fileName, file);
+      if (upErr) {
+        alert("Photo upload error: " + upErr.message);
+        return;
+      }
+      const { data: pubUrl } = db.storage.from("avatars").getPublicUrl(fileName);
+      finalPhotoUrl = pubUrl.publicUrl;
+    }
+
     const updates = {
       business_name: document.getElementById("edit-name").value.trim(),
       sub_specialty: document.getElementById("edit-spec").value.trim(),
@@ -313,13 +332,15 @@
       city: document.getElementById("edit-city").value.trim(),
       state: document.getElementById("edit-state").value.trim(),
       phone: document.getElementById("edit-phone").value.trim(),
-      owner_email: document.getElementById("edit-email").value.trim()
+      owner_email: document.getElementById("edit-email").value.trim(),
+      photo_url: finalPhotoUrl
     };
     const { error } = await db.from("businesses").update(updates).eq("id", b.id);
     if (error) { alert("Error updating profile: " + error.message); return; }
-    alert("✅ Profile & contact details updated!");
+    alert("✅ Profile, photo & contact details updated!");
     document.getElementById("login-id").value = updates.phone;
     loginBusiness();
+    }
   }
 
   async function autoFillNewCity(pin) {

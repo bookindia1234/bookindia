@@ -535,10 +535,10 @@ let query = db.from("businesses")
 
   if (bizData.plan_type === "basic") {
     alert("Details saved! Redirecting to Cashfree for the ₹999 Basic Plan...");
-    window.location.href = "https://payments.cashfree.com/forms/creator-membership";
+    window.location.href = "https://payments.cashfree.com/forms/bookingsite-basic-999";
   } else if (bizData.plan_type === "pro") {
     alert("Details saved! Redirecting to Cashfree for the ₹1999 Pro Plan...");
-    window.location.href = "https://payments.cashfree.com/forms/business-deal";
+    window.location.href = "https://payments.cashfree.com/forms/bookingsite-pro-1999";
   } else {
     alert("Business Listed!");
     closeModal("biz-modal");

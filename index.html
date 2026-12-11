@@ -315,7 +315,48 @@
     <div id="dash-results"><p style="color:#64748b; font-size:0.9rem;">Log in with your registered WhatsApp phone or email to manage or delete your appointments.</p></div>
   </div>
 </div>
-</div> 
+</div>
+  <footer style="background:var(--card); border-top:1px solid var(--border); padding:44px 6% 32px; color:var(--ink);">
+  <div style="max-width:1040px; margin:0 auto;">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+      <div class="brand-badge" style="width:34px; height:34px; font-size:0.85rem;">BS</div>
+      <span class="brand-name" style="font-size:1.15rem;">BookingSite</span>
+    </div>
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px;">Built for direct appointments across India.</p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:40px; margin-bottom:32px;">
+      <div>
+        <div style="font-size:0.74rem; font-weight:800; letter-spacing:0.8px; color:var(--muted); margin-bottom:12px;">LEGAL</div>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:0.9rem;">
+          <a href="javascript:void(0)" onclick="openLegal('privacy')" style="color:var(--ink); text-decoration:none;">Privacy Policy</a>
+          <a href="javascript:void(0)" onclick="openLegal('terms')" style="color:var(--ink); text-decoration:none;">Terms &amp; Conditions</a>
+          <a href="javascript:void(0)" onclick="openLegal('refund')" style="color:var(--ink); text-decoration:none;">Refund Policy</a>
+          <a href="javascript:void(0)" onclick="openLegal('contact')" style="color:var(--ink); text-decoration:none;">Contact Us</a>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.74rem; font-weight:800; letter-spacing:0.8px; color:var(--muted); margin-bottom:12px;">SUPPORT</div>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:var(--ink);">
+          <span>support@bookingsite.in</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border); padding-top:20px; color:var(--muted); font-size:0.82rem;">
+      © 2026 BookingSite. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="legal-modal">
+  <div class="modal-box" style="max-width:520px;">
+    <button class="close-btn" onclick="closeModal('legal-modal')">&times;</button>
+    <h3 id="legal-title" style="margin-bottom:10px; font-weight:800;"></h3>
+    <div id="legal-body" style="color:var(--muted); font-size:0.88rem; line-height:1.65;"></div>
+  </div>
+</div>
+  
 <script>
   const SUPABASE_URL = "https://lizpeqtrcolscqahrkrv.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0.cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
@@ -642,6 +683,24 @@ let query = db.from("businesses")
     }
     animate();
   }
+    function openLegal(type) {
+    const titles = {
+      privacy: "Privacy Policy",
+      terms: "Terms & Conditions",
+      refund: "Refund & Cancellation Policy",
+      contact: "Contact Us"
+    };
+    const content = {
+      privacy: "<p>BookingSite collects basic user and business contact details (name, phone number, email, and location) solely to facilitate direct appointments and business listings. We do not sell personal data to third parties.</p>",
+      terms: "<p>Businesses listed on BookingSite are independent service providers responsible for their own services, pricing, and appointment fulfillment. Monthly subscription plans grant directory visibility and dashboard access for 30 days.</p>",
+      refund: "<p>Business subscription fees (₹999 Basic / ₹1,999 Pro) are non-refundable once activated for a 30-day cycle. If a payment is deducted due to a technical error without activation, contact support within 7 days for a full refund.</p>",
+      contact: "<p><b>Support Email:</b> support@bookingsite.in<br>Reach out anytime for listing assistance, billing queries, or account support.</p>"
+    };
+    document.getElementById("legal-title").innerText = titles[type];
+    document.getElementById("legal-body").innerHTML = content[type];
+    document.getElementById("legal-modal").style.display = "flex";
+    }
+  
 </script>
 </body>
 </html>

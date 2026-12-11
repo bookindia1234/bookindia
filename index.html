@@ -553,7 +553,7 @@ let query = db.from("businesses")
     if (error) { alert("Error: " + error.message); return; }
 
     alert(`Appointment sent directly to ${bizName}! Opening WhatsApp...`);
-    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via BookIndia 3D:\nPatient/Client: ${payload.customer_name} (${payload.customer_phone})\nService: ${payload.sub_specialty} (${payload.service_mode})\nDate & Time: ${payload.appointment_date} at ${payload.time_slot}\nDetails: ${payload.extra_details}`);
+    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via BookingSite:\nPatient/Client: ${payload.customer_name} (${payload.customer_phone})\nService: ${payload.sub_specialty} (${payload.service_mode})\nDate & Time: ${payload.appointment_date} at ${payload.time_slot}\nDetails: ${payload.extra_details}`);
             window.open("https://wa.me/91" + bizPhone + "?text=" + msg, "_blank");
     closeModal("booking-modal");
   }

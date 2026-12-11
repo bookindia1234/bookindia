@@ -123,6 +123,8 @@
     <input type="text" id="edit-name" />
     <label>Specialty / Services</label>
     <input type="text" id="edit-spec" />
+    <label>Full Shop / Clinic Address (Optional)</label>
+    <input type="text" id="edit-address" placeholder="e.g. 2nd Floor, City Center Mall, MG Road" />
     <div style="display:flex; gap:10px;">
       <div style="flex:1;"><label>Experience</label><input type="text" id="edit-exp" /></div>
       <div style="flex:1;"><label>Consultation / Visit Fee</label><input type="text" id="edit-fee" /></div>
@@ -261,7 +263,7 @@
               <div>
                 <h3 style="font-size:1.15rem; font-weight:800;">${b.business_name}</h3>
                 <p style="color:#E85D2A; font-size:0.85rem; font-weight:700;">${b.sub_specialty} • ${b.category}</p>
-                <p style="color:#57534E; font-size:0.82rem; margin-top:2px;">📍 ${b.city}, ${b.state} (${b.pincode}) • 📞 ${b.phone}</p>
+                <p style="color:#57534E; font-size:0.82rem; margin-top:2px;">📍 ${b.address ? b.address + ', ' : ''}${b.city}, ${b.state} (${b.pincode}) • 📞 ${b.phone}</p> 
               </div>
             </div>
             <span style="font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${isActive ? '#DCFCE7' : '#FEF2F2'}; color:${isActive ? '#15803D' : '#DC2626'};">
@@ -295,6 +297,7 @@
     document.getElementById("edit-exp").value = b.experience_years || "";
     document.getElementById("edit-fee").value = b.fee_info || "";
     document.getElementById("edit-pin").value = b.pincode;
+    document.getElementById("edit-address").value = b.address || "";
     document.getElementById("edit-city").value = b.city;
     document.getElementById("edit-state").value = b.state;
     document.getElementById("edit-phone").value = b.phone;
@@ -325,6 +328,7 @@
       experience_years: document.getElementById("edit-exp").value.trim(),
       fee_info: document.getElementById("edit-fee").value.trim(),
       pincode: document.getElementById("edit-pin").value.trim(),
+      address: document.getElementById("edit-address").value.trim(),
       city: document.getElementById("edit-city").value.trim(),
       state: document.getElementById("edit-state").value.trim(),
       phone: document.getElementById("edit-phone").value.trim(),

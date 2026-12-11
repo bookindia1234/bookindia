@@ -282,6 +282,11 @@
         <label>6-Digit PIN Code</label>
         <input type="text" id="biz-pin" maxlength="6" placeholder="e.g. 396230" oninput="autoFillBizCity(this.value)" required />
       </div>
+            <div class="form-group">
+        <label>Full Shop / Clinic Address (Optional)</label>
+        <input type="text" id="biz-address" placeholder="e.g. 2nd Floor, City Center Mall, MG Road" />
+            </div>
+      
        <div style="display:flex; gap:8px;" class="form-group">
         <input type="text" id="biz-exp" placeholder="Experience (e.g. 8 Yrs Exp)" required />
         <input type="text" id="biz-fee" placeholder="Fee (e.g. ₹300 / Free Trial)" required />
@@ -508,7 +513,7 @@ let query = db.from("businesses")
           </div>
 
           <div style="margin:12px 0; padding:10px 12px; border-radius:14px; background:#FAF8F5; border:1px solid #E7E5E4; font-size:0.82rem; color:#57534E;">
-            <div>📍 ${b.city}, ${b.state} (${b.pincode})</div>
+            <div>📍 ${b.address ? b.address + ', ' : ''}${b.city}, ${b.state} (${b.pincode})</div>
             <div style="color:#15803D; font-weight:700; margin-top:4px;">● Slots Available Today</div>
           </div>
         </div>
@@ -595,6 +600,7 @@ let query = db.from("businesses")
       fee_info: document.getElementById("biz-fee").value.trim() || "Direct Visit",
       photo_url: uploadedPhotoUrl,
       pincode: document.getElementById("biz-pin").value,
+      address: document.getElementById("biz-address").value.trim(),
       city: document.getElementById("biz-city").value,
       state: document.getElementById("biz-state").value,
       phone: document.getElementById("biz-phone").value,

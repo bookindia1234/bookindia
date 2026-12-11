@@ -295,7 +295,11 @@
         <label>WhatsApp Number (Appointments arrive here) & Email</label>
         <input type="tel" id="biz-phone" maxlength="10" placeholder="10-Digit WhatsApp Number" required style="margin-bottom:8px;" />
         <input type="email" id="biz-email" placeholder="Business Email" required />
-                  <div class="form-group">
+        <div class="form-group">
+  <label>Create Partner Dashboard Password</label>
+  <input type="password" id="biz-pass" placeholder="Create a password to protect your dashboard" required />
+        </div>
+             <div class="form-group">
         <label>Profile Photo / Logo (Optional)</label>
         <input type="file" id="biz-photo" accept="image/*" />
                   </div>
@@ -605,6 +609,7 @@ let query = db.from("businesses")
       state: document.getElementById("biz-state").value,
       phone: document.getElementById("biz-phone").value,
       owner_email: document.getElementById("biz-email").value,
+      password: document.getElementById("biz-pass").value.trim(),
                 is_verified: true,
       plan_expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
       

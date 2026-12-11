@@ -86,6 +86,7 @@
     <input type="password" id="login-pass" placeholder="Enter your Partner Password" />
     <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="loginBusiness()">Open My Dashboard →</button>
     <p id="login-err" style="color:#DC2626; font-size:0.85rem; margin-top:10px;"></p>
+    <p style="margin-top:14px;"><a href="javascript:void(0)" onclick="document.getElementById('forgot-modal').style.display='flex'" style="color:var(--accent); font-size:0.84rem; font-weight:700; text-decoration:none;">Forgot Password?</a></p>
   </div>
 
   <div id="dash-view" style="display:none;">
@@ -175,6 +176,21 @@
     <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="addNewBranch()">+ Publish New Branch Location</button>
   </div>
 </div>
+  <div class="modal" id="forgot-modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="document.getElementById('forgot-modal').style.display='none'">&times;</button>
+    <h3 style="margin-bottom:6px; font-weight:800;">Reset Partner Password</h3>
+    <p style="color:var(--muted); font-size:0.84rem; margin-bottom:14px;">Enter both your registered WhatsApp number and Email to verify your account.</p>
+    <label>Registered 10-Digit WhatsApp Number</label>
+    <input type="tel" id="reset-phone" maxlength="10" placeholder="e.g. 9876543210" />
+    <label>Registered Business Email</label>
+    <input type="email" id="reset-email" placeholder="e.g. business@gmail.com" />
+    <label>New Password</label>
+    <input type="password" id="reset-new-pass" placeholder="Enter new password" />
+    <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="resetPartnerPassword()">Update Password →</button>
+    <p id="reset-err" style="color:#DC2626; font-size:0.84rem; margin-top:10px;"></p>
+  </div>
+  </div>
 <script>
     const SUPABASE_URL = "https://lizpeqtrcolscqahrkrv.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0.cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
@@ -410,6 +426,35 @@
 
     const rejectMsg = encodeURIComponent(`Hello ${custName}, sorry! Your appointment request at ${bizName} for ${service} on ${date} at ${slot} has been rejected/declined due to slot unavailability. Please book another slot on BookingSite.`);
       window.open("https://wa.me" + "/91" + custPhone + "?text=" + rejectMsg, "_blank");
+    }
+    async function resetPartnerPassword() {
+    const phone = document.getElementById("reset-phone").value.trim();
+    const email = document.getElementById("reset-email").value.trim();
+    const newPass = document.getElementById("reset-new-pass").value.trim();
+    const errBox = document.getElementById("reset-err");
+
+    if (!phone || !email || !newPass) {
+      errBox.innerText = "Please fill in all three fields.";
+      return;
+    }
+    errBox.innerText = "Verifying details...";
+
+    const { data, error } = await db.from("businesses").select("*").eq("phone", phone).eq("owner_email", email);
+    if (error || !data || data.length === 0) {
+      errBox.innerText = "❌ Phone number and Email do not match any registered account.";
+      return;
+    }
+
+    const { error: upErr } = await db.from("businesses").update({ password: newPass }).eq("owner_email", email);
+    if (upErr) {
+      errBox.innerText = "Error updating password: " + upErr.message;
+      return;
+    }
+
+    alert("✅ Password updated! You can now log in with your new password.");
+    document.getElementById("forgot-modal").style.display = "none";
+    document.getElementById("login-id").value = phone;
+    document.getElementById("login-pass").value = newPass;
     }
 </script>
 </body>

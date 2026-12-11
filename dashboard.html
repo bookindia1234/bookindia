@@ -83,6 +83,7 @@
     <h2 style="font-size:1.5rem; font-weight:800; letter-spacing:-0.4px; margin-bottom:6px;">BookingSite Partner Login</h2>
     <p style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;">Enter your registered WhatsApp Number or Email to manage all your branches & appointments.</p>
     <input type="text" id="login-id" placeholder="e.g. 1234567890 or email@gmail.com" />
+    <input type="password" id="login-pass" placeholder="Enter your Partner Password" />
     <button class="btn btn-primary" style="width:100%; padding:13px;" onclick="loginBusiness()">Open My Dashboard →</button>
     <p id="login-err" style="color:#DC2626; font-size:0.85rem; margin-top:10px;"></p>
   </div>
@@ -184,20 +185,27 @@
   let ownerEmailGlobal = "";
 
   async function loginBusiness() {
-    const val = document.getElementById("login-id").value.trim();
-    const errBox = document.getElementById("login-err");
-    if (!val) { errBox.innerText = "Please enter your phone or email."; return; }
-    errBox.innerText = "Loading your locations...";
+  const val = document.getElementById("login-id").value.trim();
+  const pass = document.getElementById("login-pass").value.trim();
+  const errBox = document.getElementById("login-err");
+  if (!val || !pass) { errBox.innerText = "Please enter both phone/email and password."; return; }
+  errBox.innerText = "Verifying account...";
 
-    const { data: initialMatch, error } = await db.from("businesses").select("*").or(`phone.eq.${val},owner_email.eq.${val}`);
-    if (error || !initialMatch || initialMatch.length === 0) {
-      errBox.innerText = "No business found with this phone or email.";
-      return;
-    }
+  const { data: initialMatch, error } = await db.from("businesses").select("*").or(`phone.eq.${val},owner_email.eq.${val}`);
+  if (error || !initialMatch || initialMatch.length === 0) {
+    errBox.innerText = "No business found with this phone or email.";
+    return;
+  }
 
-    ownerEmailGlobal = initialMatch[0].owner_email;
-    const { data: allBranches } = await db.from("businesses").select("*").or(`owner_email.eq.${ownerEmailGlobal},phone.eq.${val}`);
-    myBusinesses = allBranches || initialMatch;
+  const validAccount = initialMatch.find(b => b.password === pass);
+  if (!validAccount) {
+    errBox.innerText = "❌ Incorrect password. Please try again.";
+    return;
+  }
+
+  ownerEmailGlobal = validAccount.owner_email;
+  const { data: allBranches } = await db.from("businesses").select("*").or(`owner_email.eq.${ownerEmailGlobal},phone.eq.${val}`);
+  myBusinesses = allBranches || [validAccount];
 
     document.getElementById("login-card").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
@@ -382,6 +390,7 @@
       owner_email: ownerEmailGlobal,
       is_verified: myBusinesses[0].is_verified,
       plan_expires_at: myBusinesses[0].plan_expires_at
+      password: myBusinesses[0].password
     };
     if (!newBiz.business_name || !newBiz.pincode || !newBiz.phone) { alert("Please fill all branch fields."); return; }
     const { error } = await db.from("businesses").insert([newBiz]);

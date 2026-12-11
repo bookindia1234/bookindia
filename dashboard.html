@@ -246,10 +246,10 @@
                   <p style="color:#1C1917; font-size:0.84rem;">📅 <b>${a.appointment_date}</b> at <b>${a.time_slot}</b></p>
                   <p style="color:#57534E; font-size:0.8rem; margin-top:3px;">Notes: ${a.extra_details || "None"}</p>
                 </div>
-                <div style="display:flex; gap:8px;">
-                  <a class="btn-green" target="_blank" href="https://wa.me/91{a.customer_phone}?text=${msg}">WhatsApp</a>
-                  <button class="btn btn-danger" style="padding:8px 14px; font-size:0.8rem;" onclick="removeAppt('${a.id}')">Delete</button>
-                </div>
+               <div style="display:flex; gap:8px;">
+                 <a class="btn-green" target="_blank" href="https://wa.me{a.customer_phone}?text=${msg}">Confirm (WhatsApp)</a>
+                 <button class="btn btn-danger" style="padding:8px 14px; font-size:0.8rem;" onclick="rejectAppt('${a.id}', '${a.customer_name.replace(/'/g, "\\'")}', '${a.customer_phone}', '${b.business_name.replace(/'/g, "\\'")}', '${a.sub_specialty.replace(/'/g, "\\'")}', '${a.appointment_date}', '${a.time_slot}')">Reject</button>
+               </div>
               </div>`;
           }).join("");
 

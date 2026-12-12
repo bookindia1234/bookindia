@@ -86,8 +86,9 @@
   </div>
 
   <div class="search-panel">
-    <div class="search-grid">
-      <input type="text" id="q-name" placeholder="🔍 Business name or service (e.g. Dental, Gym)" oninput="filterBusinesses()" />
+        <div class="search-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+      <input type="text" id="q-name" placeholder="🔍 Business name" oninput="filterBusinesses()" />
+      <input type="text" id="q-service" placeholder="🩺 Service or need (e.g. child, pregnant, haircut, gym)" oninput="filterBusinesses()" />
       <div style="display:flex; gap:8px;">
         <input type="text" id="q-loc" placeholder="📍 PIN code, City, or State" oninput="filterBusinesses()" style="flex:1;" />
         <button type="button" class="btn btn-outline" onclick="detectNearbyExplore()" style="white-space:nowrap; border-radius:14px;">📍 Nearby</button>
@@ -253,18 +254,76 @@
         </div>
       </div>`;
   }
-      function filterBusinesses() {
+        const SMART_SYNONYMS = {
+    child: ["pediatric", "paediatric", "kids", "baby", "infant", "bacha", "newborn"],
+    baby: ["pediatric", "paediatric", "kids", "child", "infant", "newborn"],
+    kids: ["pediatric", "paediatric", "child", "baby", "bacha"],
+    pregnant: ["gynec", "gynaec", "obstetric", "maternity", "pregnancy", "women", "delivery", "lady"],
+    pregnancy: ["gynec", "gynaec", "obstetric", "maternity", "pregnant", "women"],
+    lady: ["gynec", "gynaec", "women", "pregnant", "maternity"],
+    teeth: ["dental", "dentist", "orthodont", "tooth", "root canal"],
+    tooth: ["dental", "dentist", "teeth"],
+    skin: ["dermatol", "acne", "pimple", "cosmetol", "facial", "glow"],
+    hair: ["salon", "barber", "haircut", "keratin", "trichol", "grooming", "spa"],
+    haircut: ["salon", "barber", "hair", "grooming", "stylist"],
+    heart: ["cardiol", "chest", "bp", "blood pressure"],
+    bone: ["orthoped", "orthopaed", "joint", "fracture", "knee", "back pain", "physio"],
+    eye: ["ophthalmol", "optometr", "vision", "glasses", "cataract"],
+    fever: ["general physician", "md", "medicine", "clinic", "hospital"],
+    sugar: ["diabet", "endocrinol", "thyroid"],
+    weight: ["diet", "nutrition", "slim", "fat loss", "gym", "fitness"],
+    diet: ["nutrition", "weight", "fat loss", "dietitian"],
+    gym: ["fitness", "workout", "trainer", "bodybuilding", "yoga", "crossfit"],
+    yoga: ["fitness", "gym", "meditation", "wellness"],
+    school: ["education", "tuition", "coaching", "academy", "classes", "teacher"],
+    tuition: ["coaching", "school", "education", "classes", "academy"],
+    house: ["real estate", "property", "flat", "broker", "home", "rent", "buy"],
+    flat: ["real estate", "property", "house", "apartment", "broker", "rent"],
+    photo: ["studio", "photography", "wedding", "shoot", "video", "camera"],
+    wedding: ["studio", "photography", "bridal", "makeup", "salon"],
+    kundli: ["astrolog", "jyotish", "vastu", "horoscope", "tarot", "pandit"],
+    vastu: ["astrolog", "jyotish", "kundli", "spiritual"],
+    divorce: ["lawyer", "advocate", "legal", "family court", "case"],
+    court: ["lawyer", "advocate", "legal", "case", "notary"]
+  };
+
+  function expandKeywords(query) {
+    if (!query) return [];
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const expanded = new Set(words);
+    words.forEach(w => {
+      Object.keys(SMART_SYNONYMS).forEach(key => {
+        if (w.includes(key) || key.includes(w)) {
+          SMART_SYNONYMS[key].forEach(syn => expanded.add(syn));
+          expanded.add(key);
+        }
+      });
+    });
+    return [...expanded];
+  }
+
+  function filterBusinesses() {
     const rawName = document.getElementById("q-name").value.trim();
+    const rawService = document.getElementById("q-service").value.trim();
     const rawLoc = document.getElementById("q-loc").value.trim();
     const qName = rawName.toLowerCase();
+    const qService = rawService.toLowerCase();
     const qLoc = rawLoc.toLowerCase();
     const qCat = document.getElementById("q-cat").value;
 
+    const serviceKeywords = expandKeywords(qService);
+
     const exact = allActiveBusinesses.filter(b => {
-      const matchName = !qName ||
-        (b.business_name || "").toLowerCase().includes(qName) ||
-        (b.sub_specialty || "").toLowerCase().includes(qName) ||
-        (b.category || "").toLowerCase().includes(qName);
+      const matchName = !qName || (b.business_name || "").toLowerCase().includes(qName);
+
+      let staffText = "";
+      try {
+        const sArr = b.staff ? JSON.parse(b.staff) : [];
+        staffText = sArr.map(s => `${s.name} ${s.specialty}`).join(" ").toLowerCase();
+      } catch (e) {}
+
+      const searchableService = `${b.sub_specialty || ""} ${b.category || ""} ${b.business_name || ""} ${staffText}`.toLowerCase();
+      const matchService = !qService || serviceKeywords.some(kw => searchableService.includes(kw));
 
       const matchLoc = !qLoc ||
         (b.pincode || "").toLowerCase().includes(qLoc) ||
@@ -273,7 +332,7 @@
         (b.address || "").toLowerCase().includes(qLoc);
 
       const matchCat = !qCat || b.category === qCat;
-      return matchName && matchLoc && matchCat;
+      return matchName && matchService && matchLoc && matchCat;
     });
 
     const titleEl = document.getElementById("results-title");
@@ -281,8 +340,8 @@
     const listEl = document.getElementById("exact-list");
     const nearbySec = document.getElementById("nearby-section");
 
-        if (exact.length > 0) {
-      titleEl.innerText = (qName || qLoc)
+    if (exact.length > 0) {
+      titleEl.innerText = (qName || qService || qLoc)
         ? `Matching ${qCat || "Businesses"}`
         : (qCat ? `All ${qCat} Across India` : "All Verified Listings Across India");
       countEl.innerText = `${exact.length} found`;
@@ -294,7 +353,8 @@
         const nearby = allActiveBusinesses.filter(b =>
           !exactIds.has(b.id) &&
           matchedStates.includes((b.state || "").toLowerCase()) &&
-          (!qCat || b.category === qCat)
+          (!qCat || b.category === qCat) &&
+          (!qService || serviceKeywords.some(kw => `${b.sub_specialty || ""} ${b.category || ""} ${b.staff || ""}`.toLowerCase().includes(kw)))
         );
         if (nearby.length > 0) {
           nearbySec.style.display = "block";
@@ -309,7 +369,7 @@
       return;
     }
 
-    if (qName && qLoc) {
+    if ((qName || qService) && qLoc) {
       const inLocation = allActiveBusinesses.filter(b =>
         (!qCat || b.category === qCat) && (
           (b.pincode || "").toLowerCase().includes(qLoc) ||
@@ -318,7 +378,8 @@
           (b.address || "").toLowerCase().includes(qLoc)
         )
       );
-      titleEl.innerText = `No exact match for "${rawName}" in ${rawLoc}`;
+      const searchedTerm = rawService || rawName;
+      titleEl.innerText = `No exact match for "${searchedTerm}" in ${rawLoc}`;
       countEl.innerText = "0 exact";
       if (inLocation.length > 0) {
         listEl.innerHTML = `<p style="color:var(--accent); font-weight:700; grid-column:1/-1;">There are similar ${qCat || "businesses"} around ${rawLoc}:</p>` + inLocation.map(renderCard).join("");
@@ -328,11 +389,12 @@
       nearbySec.style.display = "none";
       return;
     }
-        
-    if (qName && !qLoc) {
-      titleEl.innerText = `No business named "${rawName}" found`;
+
+    if ((qName || qService) && !qLoc) {
+      const searchedTerm = rawService || rawName;
+      titleEl.innerText = `No match for "${searchedTerm}" found`;
       countEl.innerText = "0 found";
-      listEl.innerHTML = `<p style="color:var(--muted); grid-column:1/-1;">🔍 Business not found by name. Try searching by <b>PIN code, City, or State</b> in the location box above to see verified businesses near you!</p>`;
+      listEl.innerHTML = `<p style="color:var(--muted); grid-column:1/-1;">🔍 Not found by name/service. Try searching by <b>PIN code, City, or State</b> in the location box above to see verified businesses near you!</p>`;
       nearbySec.style.display = "none";
       return;
     }
@@ -342,6 +404,7 @@
     listEl.innerHTML = `<p style="color:var(--muted); grid-column:1/-1;">No businesses registered in this location yet. Clear the search boxes to browse all businesses across India.</p>`;
     nearbySec.style.display = "none";
   }
+    
 
     function detectNearbyExplore() {
     if (!navigator.geolocation) {

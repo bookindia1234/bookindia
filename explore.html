@@ -307,7 +307,11 @@
     const msg = encodeURIComponent(`Hello ${bizName}, new appointment via BookingSite:\nClient: ${appt.customer_name} (${appt.customer_phone})\nService: ${appt.sub_specialty} (${appt.service_mode})\nDate: ${appt.appointment_date} at ${appt.time_slot}`);
     window.open("https://wa.me" + "/91" + bizPhone + "?text=" + msg, "_blank");
   }
-
+  const urlCat = new URLSearchParams(window.location.search).get("cat");
+  if (urlCat) {
+    document.getElementById("q-cat").value = urlCat;
+  }
+  
   loadAllBusinesses();
 </script>
 </body>

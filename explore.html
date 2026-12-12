@@ -320,7 +320,7 @@
     nearbySec.style.display = "none";
   }
 
-  function detectNearbyExplore() {
+    function detectNearbyExplore() {
     if (!navigator.geolocation) {
       alert("Location is not supported on this browser.");
       return;
@@ -330,16 +330,23 @@
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
         try {
-          const url = "https://bigdatacloud.net" + "/data/reverse-geocode-client?latitude=" + pos.coords.latitude + "&longitude=" + pos.coords.longitude + "&localityLanguage=en";
-          const res = await fetch(url);
+          const osmUrl = "https://nominatim.openstreetmap" + ".org/reverse?format=json&lat=" + lat + "&lon=" + lon;
+          const res = await fetch(osmUrl);
           const data = await res.json();
-          const detected = data.city || data.locality || data.postcode || "";
-          locInput.value = detected;
-          filterBusinesses();
+          const addr = data.address || {};
+          const detected = addr.city || addr.town || addr.village || addr.state_district || addr.postcode || "";
+          if (detected) {
+            locInput.value = detected;
+            filterBusinesses();
+            return;
+          }
+          throw new Error("Empty address");
         } catch (err) {
           locInput.value = "";
-          alert("Could not detect city. Please type your PIN code or city.");
+          alert("Could not detect city automatically. Please type your PIN code or city.");
         }
       },
       () => {
@@ -347,7 +354,7 @@
         alert("Location permission denied. Please type your PIN code or city manually.");
       }
     );
-  }
+    }
 
   function openDirectBooking(id, name, phone, pin) {
     document.getElementById("book-biz-id").value = id;

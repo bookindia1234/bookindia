@@ -171,17 +171,6 @@
 </div>
 <div class="grid" id="category-grid"></div>
 
-<section class="finder-box" id="finder-box">
-  <h2 style="font-size:1.35rem; font-weight:800;" id="selected-cat-title">Find Providers Near You</h2>
-  <div class="filter-row">
-    <input type="text" id="loc-input" placeholder="Enter 6-Digit PIN Code, City, or State..." />
-    <button class="btn btn-primary" onclick="searchRegisteredBusinesses()">Search Area</button>
-    <button class="btn btn-outline" onclick="detectNearby()">📍 Nearby</button>
-  </div>
-  <p id="loc-hint" style="font-size:0.85rem; color:#15803D; font-weight:600;"></p>
-  <div class="biz-grid" id="biz-list"></div>
-</section>
-
 <section class="pricing" id="pricing">
   <div class="pricing-inner">
     <div class="eyebrow">FOR INDIAN BUSINESSES</div>
@@ -426,15 +415,11 @@
     grid.appendChild(card);
   });
 
-  function selectCategory(idx) {
-    activeCatIndex = idx;
-    activeCategoryName = categories[idx].name;
-    document.getElementById("selected-cat-title").innerText = `Step 2: Find ${activeCategoryName} Near You`;
-    const box = document.getElementById("finder-box");
-    box.style.display = "block";
-    box.scrollIntoView({ behavior: "smooth" });
-    searchRegisteredBusinesses();
-  }
+    function selectCategory(idx) {
+    const catName = categories[idx].name;
+    window.location.href = "explore.html?cat=" + encodeURIComponent(catName);
+    }
+  
       function detectNearby() {
     if (!navigator.geolocation) {
       alert("Location is not supported on this browser.");

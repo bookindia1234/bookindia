@@ -326,7 +326,10 @@
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
-                      ${!isActive ? `<a href="${(b.plan_type === 'pro' ? 'https://cashfree.com' : 'https://cashfree.com')}?name=${encodeURIComponent(b.business_name)}&phone=${encodeURIComponent(b.phone)}&email=${encodeURIComponent(b.owner_email)}" target="_blank" class="btn btn-primary">💳 Renew Plan (${b.plan_type === 'pro' ? '₹1,999' : '₹999'})</a>` : ''}
+                                  ${!isActive ? `
+              <a href="https://cashfree.com" target="_blank" class="btn btn-outline" style="border-color:var(--accent); color:var(--accent);">💳 Activate / Renew Branch (₹999/mo)</a>
+              <a href="https://cashfree.com" target="_blank" class="btn btn-primary">★ Upgrade to Pro (₹1,999/mo Unlimited)</a>
+            ` : ''}
             <button class="btn btn-primary" onclick="toggleBranchAppts('appts-box-${b.id}')">📅 Appointments (${branchAppts.length})</button>
             <button class="btn btn-outline" onclick="openEditModal(${idx})">✏️ Edit Details</button>
             <button class="btn btn-outline" onclick="openStaffModal(${idx})">👥 Specialists / Team</button>

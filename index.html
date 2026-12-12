@@ -265,8 +265,6 @@
       <div class="form-group">
         <label>Specialty / Service Offered</label>
         <input type="text" id="biz-spec" placeholder="e.g. Eye & Dental / Bridal Salon / Property Lawyer" required />
-        <input type="hidden" id="biz-city" />
-        <input type="hidden" id="biz-state" />
       </div>
       <div class="form-group">
         <label>6-Digit PIN Code</label>
@@ -274,6 +272,16 @@
       </div>
             <div class="form-group">
         <label>Full Shop / Clinic Address (Optional)</label>
+                    <div style="display:flex; gap:10px;">
+        <div class="form-group" style="flex:1;">
+          <label>City *</label>
+          <input type="text" id="biz-city" placeholder="e.g. Silvassa" required />
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label>State *</label>
+          <input type="text" id="biz-state" placeholder="e.g. Dadra and Nagar Haveli" required />
+        </div>
+            </div>
         <input type="text" id="biz-address" placeholder="e.g. 2nd Floor, City Center Mall, MG Road" />
             </div>
       

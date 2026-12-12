@@ -206,6 +206,8 @@
       <div style="font-size:0.82rem; font-weight:800; margin-bottom:8px;">+ Add Doctor / Specialist</div>
       <input type="text" id="new-staff-name" placeholder="e.g. Dr. Rahul Sharma" />
       <input type="text" id="new-staff-spec" placeholder="e.g. Child Specialist / Dentist" />
+      <label style="font-size:0.78rem; margin-top:4px;">Specialist Photo (Optional)</label>
+      <input type="file" id="new-staff-photo" accept="image/*" />
       <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="addStaffMember()">+ Save Specialist</button>
     </div>
   </div>
@@ -535,26 +537,41 @@
       box.innerHTML = `<p style="color:var(--muted); font-size:0.84rem;">No doctors or specialists added yet. Add 1 or more below.</p>`;
       return;
     }
-    box.innerHTML = list.map((s, i) => `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px; background:#fff;">
-        <div>
-          <div style="font-weight:800; font-size:0.9rem;">${s.name}</div>
-          <div style="color:var(--accent); font-size:0.8rem; font-weight:700;">${s.specialty}</div>
+        box.innerHTML = list.map((s, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px; background:#fff; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${s.photo ? `<img src="${s.photo}" style="width:38px; height:38px; border-radius:10px; object-fit:cover; border:1px solid var(--border);" />` : `<div style="width:38px; height:38px; border-radius:10px; background:var(--accent-soft); color:var(--accent); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:0.85rem;">${s.name.slice(0,2).toUpperCase()}</div>`}
+          <div>
+            <div style="font-weight:800; font-size:0.9rem;">${s.name}</div>
+            <div style="color:var(--accent); font-size:0.8rem; font-weight:700;">${s.specialty}</div>
+          </div>
         </div>
         <button class="btn btn-danger" style="padding:6px 10px; font-size:0.75rem;" onclick="removeStaffMember(${i})">Remove</button>
       </div>
     `).join("");
   }
 
-  async function addStaffMember() {
+    async function addStaffMember() {
     const name = document.getElementById("new-staff-name").value.trim();
     const specialty = document.getElementById("new-staff-spec").value.trim();
     if (!name || !specialty) { alert("Please enter both Name and Specialty."); return; }
 
+    let photoUrl = "";
+    const pInput = document.getElementById("new-staff-photo");
+    if (pInput && pInput.files && pInput.files[0]) {
+      const file = pInput.files[0];
+      const ext = file.name.split(".").pop();
+      const fileName = `staff_${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: upErr } = await db.storage.from("avatars").upload(fileName, file);
+      if (upErr) { alert("Photo upload error: " + upErr.message); return; }
+      const { data: pubUrl } = db.storage.from("avatars").getPublicUrl(fileName);
+      photoUrl = pubUrl.publicUrl;
+    }
+
     const b = myBusinesses[activeStaffIdx];
     let list = [];
     try { list = b.staff ? JSON.parse(b.staff) : []; } catch (e) { list = []; }
-    list.push({ name, specialty });
+    list.push({ name, specialty, photo: photoUrl });
 
     const { error } = await db.from("businesses").update({ staff: JSON.stringify(list) }).eq("id", b.id);
     if (error) { alert("Error: " + error.message); return; }
@@ -562,8 +579,9 @@
     b.staff = JSON.stringify(list);
     document.getElementById("new-staff-name").value = "";
     document.getElementById("new-staff-spec").value = "";
+    if (pInput) pInput.value = "";
     renderStaffList();
-  }
+    }
 
   async function removeStaffMember(i) {
     const b = myBusinesses[activeStaffIdx];

@@ -294,9 +294,14 @@
                 <p style="color:#57534E; font-size:0.82rem; margin-top:2px;">📍 ${b.address ? b.address + ', ' : ''}${b.city}, ${b.state} (${b.pincode}) • 📞 ${b.phone}</p> 
               </div>
             </div>
-            <span style="font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${isActive ? '#DCFCE7' : '#FEF2F2'}; color:${isActive ? '#15803D' : '#DC2626'};">
-              ${isActive ? '● ACTIVE' : '● INACTIVE'}
-            </span>
+                     <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+           <span style="font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${b.plan_type === 'pro' ? '#FFF1EB' : '#F5F5F4'}; color:${b.plan_type === 'pro' ? '#C2410C' : '#57534E'}; border:1px solid ${b.plan_type === 'pro' ? '#FED7AA' : '#E7E5E4'};">
+             ${b.plan_type === 'pro' ? '★ PRO PLAN (₹1,999)' : 'BASIC PLAN (₹999)'}
+           </span>
+           <span style="font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${isActive ? '#DCFCE7' : '#FEF2F2'}; color:${isActive ? '#15803D' : '#DC2626'};">
+             ${isActive ? '● ACTIVE' : '● INACTIVE'}
+           </span>
+         </div>
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">

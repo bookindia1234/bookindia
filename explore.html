@@ -131,6 +131,10 @@
       <input type="hidden" id="book-biz-id" />
       <input type="hidden" id="book-biz-phone" />
       <input type="hidden" id="book-biz-pin" />
+            <div class="form-group" id="staff-select-group" style="display:none;">
+        <label>Select Specialist / Doctor</label>
+        <select id="book-staff"></select>
+            </div>
       <div class="form-group">
         <label>Service / Specialty Needed</label>
         <input type="text" id="book-service" placeholder="e.g. Consultation / Checkup" required />
@@ -223,6 +227,15 @@
             <div>📍 ${b.address ? b.address + ', ' : ''}${b.city}, ${b.state} (${b.pincode})</div>
             <div style="color:#15803D; font-weight:700; margin-top:4px;">● Slots Available Today</div>
           </div>
+                    ${(() => {
+            let sList = [];
+            try { sList = b.staff ? JSON.parse(b.staff) : []; } catch (e) { sList = []; }
+            if (!sList.length) return '';
+            return `<div style="margin-bottom:12px; padding:10px 12px; border-radius:14px; background:#FFF1EB; border:1px solid #FED7AA; font-size:0.8rem;">
+              <div style="font-weight:800; color:#C2410C; margin-bottom:4px;">👨‍⚕️ Available Specialists:</div>
+              ${sList.map(s => `<div style="color:#1C1917; font-weight:600;">• ${s.name} <span style="color:#57534E;">(${s.specialty})</span></div>`).join('')}
+            </div>`;
+          })()}
         </div>
         <div style="display:flex; gap:8px; margin-top:4px;">
           <a href="tel:+91${b.phone}" class="btn btn-outline" style="padding:11px 16px; font-size:0.86rem;" title="Call">📞</a>
@@ -357,23 +370,41 @@
     }
 
   function openDirectBooking(id, name, phone, pin) {
-    document.getElementById("book-biz-id").value = id;
-    document.getElementById("book-biz-phone").value = phone;
-    document.getElementById("book-biz-pin").value = pin;
-    document.getElementById("modal-biz-title").innerText = "Book with " + name;
-    document.getElementById("modal-biz-sub").innerText = "Instant Direct WhatsApp Confirmation";
-    document.getElementById("book-date").valueAsDate = new Date();
-    document.getElementById("booking-modal").style.display = "flex";
+  document.getElementById("book-biz-id").value = id;
+  document.getElementById("book-biz-phone").value = phone;
+  document.getElementById("book-biz-pin").value = pin;
+  document.getElementById("modal-biz-title").innerText = "Book with " + name;
+  document.getElementById("modal-biz-sub").innerText = "Instant Direct WhatsApp Confirmation";
+  document.getElementById("book-date").valueAsDate = new Date();
+
+  const biz = allActiveBusinesses.find(x => x.id === id);
+  let sList = [];
+  try { sList = (biz && biz.staff) ? JSON.parse(biz.staff) : []; } catch (e) { sList = []; }
+  const staffGroup = document.getElementById("staff-select-group");
+  const staffSel = document.getElementById("book-staff");
+  if (sList.length > 0) {
+    staffGroup.style.display = "block";
+    staffSel.innerHTML = `<option value="Any Available Specialist">Any Available Specialist</option>` +
+      sList.map(s => `<option value="${s.name} (${s.specialty})">${s.name} — ${s.specialty}</option>`).join("");
+  } else {
+    staffGroup.style.display = "none";
+    staffSel.innerHTML = "";
+  }
+
+  document.getElementById("booking-modal").style.display = "flex";
   }
 
   async function submitBooking(e) {
     e.preventDefault();
     const bizPhone = document.getElementById("book-biz-phone").value;
     const bizName = document.getElementById("modal-biz-title").innerText.replace("Book with ", "");
+    const chosenStaff = document.getElementById("book-staff").value;
+    const rawService = document.getElementById("book-service").value;
+    const finalService = chosenStaff ? `[${chosenStaff}] ${rawService}` : rawService;
     const appt = {
       business_id: document.getElementById("book-biz-id").value,
       pincode: document.getElementById("book-biz-pin").value,
-      sub_specialty: document.getElementById("book-service").value,
+      sub_specialty: finalService,
       service_mode: document.getElementById("book-mode").value,
       appointment_date: document.getElementById("book-date").value,
       time_slot: document.getElementById("book-slot").value,

@@ -233,7 +233,12 @@
             if (!sList.length) return '';
             return `<div style="margin-bottom:12px; padding:10px 12px; border-radius:14px; background:#FFF1EB; border:1px solid #FED7AA; font-size:0.8rem;">
               <div style="font-weight:800; color:#C2410C; margin-bottom:4px;">👨‍⚕️ Available Specialists:</div>
-              ${sList.map(s => `<div style="color:#1C1917; font-weight:600;">• ${s.name} <span style="color:#57534E;">(${s.specialty})</span></div>`).join('')}
+                            ${sList.map(s => `
+                <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                  ${s.photo ? `<img src="${s.photo}" style="width:28px; height:28px; border-radius:8px; object-fit:cover; border:1px solid #FED7AA; flex-shrink:0;" />` : `<div style="width:28px; height:28px; border-radius:8px; background:#FED7AA; color:#C2410C; font-weight:800; font-size:0.7rem; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${s.name.slice(0,2).toUpperCase()}</div>`}
+                  <div style="color:#1C1917; font-weight:600; line-height:1.25;">${s.name} <span style="color:#57534E;">(${s.specialty})</span></div>
+                </div>
+              `).join('')}
             </div>`;
           })()}
         </div>

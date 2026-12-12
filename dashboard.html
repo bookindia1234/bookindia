@@ -173,6 +173,10 @@
     </div>
     <label>Branch WhatsApp Number (10-Digit)</label>
     <input type="tel" id="new-phone" maxlength="10" />
+        <label>Full Shop / Clinic Address (Optional)</label>
+    <input type="text" id="new-address" placeholder="e.g. 2nd Floor, City Center Mall, MG Road" />
+    <label>Profile Photo / Logo (Optional)</label>
+    <input type="file" id="new-photo" accept="image/*" />
     <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="addNewBranch()">+ Publish New Branch Location</button>
   </div>
 </div>
@@ -381,9 +385,14 @@
     }
   }
 
-  async function autoFillNewCity(pin) {
+    async function autoFillNewCity(pin) {
     if (pin.length === 6) {
-      const res = await fetch("https://api.postalpincode.in" + pin);
+      if (pin.startsWith("39623")) {
+        document.getElementById("new-city").value = "Silvassa";
+        document.getElementById("new-state").value = "Dadra and Nagar Haveli and Daman and Diu";
+        return;
+      }
+      const res = await fetch("https://postalpincode.in" + "/pincode/" + pin);
       const data = await res.json();
       if (data[0].Status === "Success") {
         document.getElementById("new-city").value = data[0].PostOffice[0].District;
@@ -393,8 +402,24 @@
   }
 
   async function addNewBranch() {
+    const isPro = myBusinesses.some(b => b.plan_type === "pro" && b.is_verified && b.plan_expires_at && new Date(b.plan_expires_at) > new Date());
+    const isFirstBranch = myBusinesses.length === 0;
+    const inheritActive = isPro || isFirstBranch;
+
+    let finalPhotoUrl = "";
+    const photoInput = document.getElementById("new-photo");
+    if (photoInput && photoInput.files && photoInput.files[0]) {
+      const file = photoInput.files[0];
+      const ext = file.name.split(".").pop();
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: upErr } = await db.storage.from("avatars").upload(fileName, file);
+      if (upErr) { alert("Photo upload error: " + upErr.message); return; }
+      const { data: pubUrl } = db.storage.from("avatars").getPublicUrl(fileName);
+      finalPhotoUrl = pubUrl.publicUrl;
+    }
+
     const newBiz = {
-      plan_type: myBusinesses[0].plan_type,
+      plan_type: isPro ? "pro" : "basic",
       business_name: document.getElementById("new-name").value.trim(),
       category: document.getElementById("new-cat").value,
       sub_specialty: document.getElementById("new-spec").value.trim(),
@@ -403,19 +428,32 @@
       pincode: document.getElementById("new-pin").value.trim(),
       city: document.getElementById("new-city").value.trim(),
       state: document.getElementById("new-state").value.trim(),
+      address: document.getElementById("new-address").value.trim(),
       phone: document.getElementById("new-phone").value.trim(),
       owner_email: ownerEmailGlobal,
-      is_verified: myBusinesses[0].is_verified,
-      plan_expires_at: myBusinesses[0].plan_expires_at,
+      photo_url: finalPhotoUrl,
+      is_verified: inheritActive ? myBusinesses[0].is_verified : false,
+      plan_expires_at: inheritActive ? myBusinesses[0].plan_expires_at : null,
       password: myBusinesses[0].password
     };
-    if (!newBiz.business_name || !newBiz.pincode || !newBiz.phone) { alert("Please fill all branch fields."); return; }
+
+    if (!newBiz.business_name || !newBiz.pincode || !newBiz.phone) {
+      alert("Please fill all branch fields.");
+      return;
+    }
+
     const { error } = await db.from("businesses").insert([newBiz]);
     if (error) { alert("Error adding branch: " + error.message); return; }
+
     document.getElementById("add-modal").style.display = "none";
-    alert("🎉 New branch added!");
+    if (inheritActive) {
+      alert("🎉 New branch added & active under your Pro Plan!");
+    } else {
+      alert("✅ Branch saved! Basic Plan includes 1 active location. Activate this extra branch for ₹999/mo OR upgrade to Pro (₹1,999/mo) for unlimited branches.");
+    }
     loginBusiness();
   }
+  
 
     async function rejectAppt(id, custName, custPhone, bizName, service, date, slot) {
     if (!confirm(`Reject appointment for ${custName} and notify them on WhatsApp?`)) return;

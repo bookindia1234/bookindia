@@ -43,7 +43,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 24px;
       padding: 20px; box-shadow: 0 12px 32px rgba(28, 25, 23, 0.05); margin-bottom: 24px;
     }
-    .search-grid { display: grid; grid-template-columns: 2fr 1.4fr 1.2fr; gap: 10px; }
+    .search-grid { display: grid; grid-template-columns: 1.8fr 1.6fr 1.1fr; gap: 10px; }
     @media (max-width: 720px) { .search-grid { grid-template-columns: 1fr; } }
     input, select {
       width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
@@ -79,16 +79,19 @@
     <a href="dashboard.html" class="btn btn-primary">Partner Login</a>
   </div>
 </header>
-<div class="container">
+  <div class="container">
   <div style="margin-bottom:18px;">
     <h1 style="font-size:1.75rem; font-weight:800; letter-spacing:-0.5px;">Explore Verified Businesses</h1>
-    <p style="color:var(--muted); font-size:0.94rem; margin-top:4px;">Search by business name, specialty, PIN code, city, or state across India.</p>
+    <p style="color:var(--muted); font-size:0.94rem; margin-top:4px;">Browse all businesses across India or filter by name, PIN code, city, or state.</p>
   </div>
 
   <div class="search-panel">
     <div class="search-grid">
       <input type="text" id="q-name" placeholder="🔍 Business name or service (e.g. Dental, Gym)" oninput="filterBusinesses()" />
-      <input type="text" id="q-loc" placeholder="📍 PIN code, City, or State (e.g. Silvassa, 396230)" oninput="filterBusinesses()" />
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="q-loc" placeholder="📍 PIN code, City, or State" oninput="filterBusinesses()" style="flex:1;" />
+        <button type="button" class="btn btn-outline" onclick="detectNearbyExplore()" style="white-space:nowrap; border-radius:14px;">📍 Nearby</button>
+      </div>
       <select id="q-cat" onchange="filterBusinesses()">
         <option value="">All Categories</option>
         <option>Hospitals & Clinics</option>
@@ -105,7 +108,7 @@
   </div>
 
   <div id="results-header" style="display:flex; justify-content:space-between; align-items:center;">
-    <h2 id="results-title" style="font-size:1.15rem; font-weight:800;">All Verified Listings</h2>
+    <h2 id="results-title" style="font-size:1.15rem; font-weight:800;">All Verified Listings Across India</h2>
     <span id="results-count" style="color:var(--muted); font-size:0.85rem; font-weight:700;"></span>
   </div>
   <div class="biz-grid" id="exact-list">
@@ -166,7 +169,7 @@
     </form>
   </div>
 </div>
-<script>
+  <script>
   const SUPABASE_URL = "https://" + "lizpeqtrcolscqahrkrv" + ".supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." + "eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0." + "cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -227,9 +230,11 @@
         </div>
       </div>`;
   }
-    function filterBusinesses() {
-    const qName = document.getElementById("q-name").value.trim().toLowerCase();
-    const qLoc = document.getElementById("q-loc").value.trim().toLowerCase();
+      function filterBusinesses() {
+    const rawName = document.getElementById("q-name").value.trim();
+    const rawLoc = document.getElementById("q-loc").value.trim();
+    const qName = rawName.toLowerCase();
+    const qLoc = rawLoc.toLowerCase();
     const qCat = document.getElementById("q-cat").value;
 
     const exact = allActiveBusinesses.filter(b => {
@@ -248,31 +253,100 @@
       return matchName && matchLoc && matchCat;
     });
 
-    document.getElementById("results-title").innerText = (qName || qLoc || qCat) ? "Matching Businesses" : "All Verified Listings";
-    document.getElementById("results-count").innerText = `${exact.length} found`;
-    document.getElementById("exact-list").innerHTML = exact.length
-      ? exact.map(renderCard).join("")
-      : `<p style="color:var(--muted);">No exact matches found for your search. Try another city, state, or business name.</p>`;
-
+    const titleEl = document.getElementById("results-title");
+    const countEl = document.getElementById("results-count");
+    const listEl = document.getElementById("exact-list");
     const nearbySec = document.getElementById("nearby-section");
-    if (qLoc && exact.length > 0) {
-      const matchedStates = [...new Set(exact.map(b => (b.state || "").toLowerCase()))];
-      const exactIds = new Set(exact.map(b => b.id));
-      const nearby = allActiveBusinesses.filter(b =>
-        !exactIds.has(b.id) &&
-        matchedStates.includes((b.state || "").toLowerCase()) &&
-        (!qCat || b.category === qCat)
-      );
 
-      if (nearby.length > 0) {
-        nearbySec.style.display = "block";
-        document.getElementById("nearby-list").innerHTML = nearby.map(renderCard).join("");
+        if (exact.length > 0) {
+      titleEl.innerText = (qName || qLoc)
+        ? `Matching ${qCat || "Businesses"}`
+        : (qCat ? `All ${qCat} Across India` : "All Verified Listings Across India");
+      countEl.innerText = `${exact.length} found`;
+      listEl.innerHTML = exact.map(renderCard).join("");
+
+      if (qLoc) {
+        const matchedStates = [...new Set(exact.map(b => (b.state || "").toLowerCase()))];
+        const exactIds = new Set(exact.map(b => b.id));
+        const nearby = allActiveBusinesses.filter(b =>
+          !exactIds.has(b.id) &&
+          matchedStates.includes((b.state || "").toLowerCase()) &&
+          (!qCat || b.category === qCat)
+        );
+        if (nearby.length > 0) {
+          nearbySec.style.display = "block";
+          document.getElementById("nearby-title").innerText = `Nearby ${qCat || "Businesses"} in Same State`;
+          document.getElementById("nearby-list").innerHTML = nearby.map(renderCard).join("");
+        } else {
+          nearbySec.style.display = "none";
+        }
       } else {
         nearbySec.style.display = "none";
       }
-    } else {
-      nearbySec.style.display = "none";
+      return;
     }
+
+    if (qName && qLoc) {
+      const inLocation = allActiveBusinesses.filter(b =>
+        (!qCat || b.category === qCat) && (
+          (b.pincode || "").toLowerCase().includes(qLoc) ||
+          (b.city || "").toLowerCase().includes(qLoc) ||
+          (b.state || "").toLowerCase().includes(qLoc) ||
+          (b.address || "").toLowerCase().includes(qLoc)
+        )
+      );
+      titleEl.innerText = `No exact match for "${rawName}" in ${rawLoc}`;
+      countEl.innerText = "0 exact";
+      if (inLocation.length > 0) {
+        listEl.innerHTML = `<p style="color:var(--accent); font-weight:700; grid-column:1/-1;">There are similar ${qCat || "businesses"} around ${rawLoc}:</p>` + inLocation.map(renderCard).join("");
+      } else {
+        listEl.innerHTML = `<p style="color:var(--muted);">No ${qCat || "businesses"} listed in "${rawLoc}" yet. Clear the location box to see all ${qCat || "businesses"} across India.</p>`;
+      }
+      nearbySec.style.display = "none";
+      return;
+    }
+        
+    if (qName && !qLoc) {
+      titleEl.innerText = `No business named "${rawName}" found`;
+      countEl.innerText = "0 found";
+      listEl.innerHTML = `<p style="color:var(--muted); grid-column:1/-1;">🔍 Business not found by name. Try searching by <b>PIN code, City, or State</b> in the location box above to see verified businesses near you!</p>`;
+      nearbySec.style.display = "none";
+      return;
+    }
+
+    titleEl.innerText = "No Businesses Found";
+    countEl.innerText = "0 found";
+    listEl.innerHTML = `<p style="color:var(--muted); grid-column:1/-1;">No businesses registered in this location yet. Clear the search boxes to browse all businesses across India.</p>`;
+    nearbySec.style.display = "none";
+  }
+
+  function detectNearbyExplore() {
+    if (!navigator.geolocation) {
+      alert("Location is not supported on this browser.");
+      return;
+    }
+    const locInput = document.getElementById("q-loc");
+    locInput.value = "Detecting...";
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const url = "https://bigdatacloud.net" + "/data/reverse-geocode-client?latitude=" + pos.coords.latitude + "&longitude=" + pos.coords.longitude + "&localityLanguage=en";
+          const res = await fetch(url);
+          const data = await res.json();
+          const detected = data.city || data.locality || data.postcode || "";
+          locInput.value = detected;
+          filterBusinesses();
+        } catch (err) {
+          locInput.value = "";
+          alert("Could not detect city. Please type your PIN code or city.");
+        }
+      },
+      () => {
+        locInput.value = "";
+        alert("Location permission denied. Please type your PIN code or city manually.");
+      }
+    );
   }
 
   function openDirectBooking(id, name, phone, pin) {
@@ -307,12 +381,15 @@
     const msg = encodeURIComponent(`Hello ${bizName}, new appointment via BookingSite:\nClient: ${appt.customer_name} (${appt.customer_phone})\nService: ${appt.sub_specialty} (${appt.service_mode})\nDate: ${appt.appointment_date} at ${appt.time_slot}`);
     window.open("https://wa.me" + "/91" + bizPhone + "?text=" + msg, "_blank");
   }
+
   const urlCat = new URLSearchParams(window.location.search).get("cat");
   if (urlCat) {
     document.getElementById("q-cat").value = urlCat;
   }
-  
+
   loadAllBusinesses();
 </script>
 </body>
 </html>
+
+

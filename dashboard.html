@@ -139,6 +139,10 @@
     <div style="display:flex; gap:10px;">
       <div style="flex:1;"><label>WhatsApp Number</label><input type="tel" id="edit-phone" maxlength="10" /></div>
       <div style="flex:1;"><label>Owner Email</label><input type="email" id="edit-email" /></div>
+       <label>Additional WhatsApp / Call Numbers (Optional, comma-separated)</label>
+      <input type="text" id="edit-extra-phones" placeholder="e.g. 9876543210, 9123456789" />
+      <label>Additional Business Emails (Optional, comma-separated)</label>
+      <input type="text" id="edit-extra-emails" placeholder="e.g. reception@clinic.com, info@clinic.com" />
     </div>
     <label>Change Profile Photo / Logo (Optional)</label>
     <input type="file" id="edit-photo" accept="image/*" />
@@ -354,6 +358,10 @@
     document.getElementById("edit-state").value = b.state;
     document.getElementById("edit-phone").value = b.phone;
     document.getElementById("edit-email").value = b.owner_email;
+    let extra = {};
+    try { extra = b.extra_contacts ? JSON.parse(b.extra_contacts) : {}; } catch (e) {}
+    document.getElementById("edit-extra-phones").value = extra.phones || "";
+    document.getElementById("edit-extra-emails").value = extra.emails || "";
     document.getElementById("edit-photo").value = "";
     document.getElementById("edit-modal").style.display = "flex";
   }
@@ -385,6 +393,10 @@
       state: document.getElementById("edit-state").value.trim(),
       phone: document.getElementById("edit-phone").value.trim(),
       owner_email: document.getElementById("edit-email").value.trim(),
+         extra_contacts: JSON.stringify({
+     phones: document.getElementById("edit-extra-phones").value.trim(),
+     emails: document.getElementById("edit-extra-emails").value.trim()
+   }),
       photo_url: finalPhotoUrl
     };
     const { error } = await db.from("businesses").update(updates).eq("id", b.id);

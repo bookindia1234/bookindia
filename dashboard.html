@@ -195,6 +195,21 @@
     <p id="reset-err" style="color:#DC2626; font-size:0.84rem; margin-top:10px;"></p>
   </div>
   </div>
+  <div class="modal" id="staff-modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="document.getElementById('staff-modal').style.display='none'">&times;</button>
+    <h3 style="margin-bottom:4px; font-weight:800;">Doctors / Specialists / Team</h3>
+    <p id="staff-modal-sub" style="color:var(--muted); font-size:0.84rem; margin-bottom:14px;"></p>
+    <div id="staff-list-box" style="margin-bottom:14px;"></div>
+
+    <div style="background:var(--bg); padding:14px; border-radius:14px; border:1px solid var(--border);">
+      <div style="font-size:0.82rem; font-weight:800; margin-bottom:8px;">+ Add Doctor / Specialist</div>
+      <input type="text" id="new-staff-name" placeholder="e.g. Dr. Rahul Sharma" />
+      <input type="text" id="new-staff-spec" placeholder="e.g. Child Specialist / Dentist" />
+      <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="addStaffMember()">+ Save Specialist</button>
+    </div>
+  </div>
+  </div>
 <script>
     const SUPABASE_URL = "https://lizpeqtrcolscqahrkrv.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0.cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
@@ -308,6 +323,7 @@
                       ${!isActive ? `<a href="${(b.plan_type === 'pro' ? 'https://cashfree.com' : 'https://cashfree.com')}?name=${encodeURIComponent(b.business_name)}&phone=${encodeURIComponent(b.phone)}&email=${encodeURIComponent(b.owner_email)}" target="_blank" class="btn btn-primary">💳 Renew Plan (${b.plan_type === 'pro' ? '₹1,999' : '₹999'})</a>` : ''}
             <button class="btn btn-primary" onclick="toggleBranchAppts('appts-box-${b.id}')">📅 Appointments (${branchAppts.length})</button>
             <button class="btn btn-outline" onclick="openEditModal(${idx})">✏️ Edit Details</button>
+            <button class="btn btn-outline" onclick="openStaffModal(${idx})">👥 Specialists / Team</button>
             <button class="btn btn-danger" onclick="deleteBranchById('${b.id}', '${b.business_name.replace(/'/g, "\\'")}', '${b.city}')">🗑️ Delete</button>
           </div>
 
@@ -500,6 +516,67 @@
     document.getElementById("login-id").value = phone;
     document.getElementById("login-pass").value = newPass;
     }
+    let activeStaffIdx = 0;
+
+  function openStaffModal(idx) {
+    activeStaffIdx = idx;
+    const b = myBusinesses[idx];
+    document.getElementById("staff-modal-sub").innerText = b.business_name + " (" + b.city + ")";
+    renderStaffList();
+    document.getElementById("staff-modal").style.display = "flex";
+  }
+
+  function renderStaffList() {
+    const b = myBusinesses[activeStaffIdx];
+    let list = [];
+    try { list = b.staff ? JSON.parse(b.staff) : []; } catch (e) { list = []; }
+    const box = document.getElementById("staff-list-box");
+    if (list.length === 0) {
+      box.innerHTML = `<p style="color:var(--muted); font-size:0.84rem;">No doctors or specialists added yet. Add 1 or more below.</p>`;
+      return;
+    }
+    box.innerHTML = list.map((s, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px; background:#fff;">
+        <div>
+          <div style="font-weight:800; font-size:0.9rem;">${s.name}</div>
+          <div style="color:var(--accent); font-size:0.8rem; font-weight:700;">${s.specialty}</div>
+        </div>
+        <button class="btn btn-danger" style="padding:6px 10px; font-size:0.75rem;" onclick="removeStaffMember(${i})">Remove</button>
+      </div>
+    `).join("");
+  }
+
+  async function addStaffMember() {
+    const name = document.getElementById("new-staff-name").value.trim();
+    const specialty = document.getElementById("new-staff-spec").value.trim();
+    if (!name || !specialty) { alert("Please enter both Name and Specialty."); return; }
+
+    const b = myBusinesses[activeStaffIdx];
+    let list = [];
+    try { list = b.staff ? JSON.parse(b.staff) : []; } catch (e) { list = []; }
+    list.push({ name, specialty });
+
+    const { error } = await db.from("businesses").update({ staff: JSON.stringify(list) }).eq("id", b.id);
+    if (error) { alert("Error: " + error.message); return; }
+
+    b.staff = JSON.stringify(list);
+    document.getElementById("new-staff-name").value = "";
+    document.getElementById("new-staff-spec").value = "";
+    renderStaffList();
+  }
+
+  async function removeStaffMember(i) {
+    const b = myBusinesses[activeStaffIdx];
+    let list = [];
+    try { list = b.staff ? JSON.parse(b.staff) : []; } catch (e) { list = []; }
+    list.splice(i, 1);
+
+    const { error } = await db.from("businesses").update({ staff: JSON.stringify(list) }).eq("id", b.id);
+    if (error) { alert("Error: " + error.message); return; }
+
+    b.staff = JSON.stringify(list);
+    renderStaffList();
+  }
 </script>
 </body>
 </html>

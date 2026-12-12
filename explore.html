@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Businesses Across India — BookingSite</title>
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <script>
+    document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');
+  </script>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --accent: #E85D2A;
+      --accent-soft: #FFF1EB;
+      --border: #E7E5E4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    header {
+      background: rgba(250, 248, 245, 0.92); backdrop-filter: blur(12px);
+      padding: 15px 6%; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #F97316, #E85D2A);
+      color: #fff; font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; justify-content: center;
+    }
+    .brand-name { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.4px; }
+    .btn {
+      padding: 10px 16px; border-radius: 999px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; box-shadow: 0 6px 18px rgba(232, 93, 42, 0.22); }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--ink); text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 28px 5% 60px; }
+    .search-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+      padding: 20px; box-shadow: 0 12px 32px rgba(28, 25, 23, 0.05); margin-bottom: 24px;
+    }
+    .search-grid { display: grid; grid-template-columns: 2fr 1.4fr 1.2fr; gap: 10px; }
+    @media (max-width: 720px) { .search-grid { grid-template-columns: 1fr; } }
+    input, select {
+      width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+      font-size: 0.94rem; background: var(--bg); color: var(--ink); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); background: #FFFFFF; }
+    .biz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 14px; }
+    .biz-card {
+      background: #FFFFFF; border: 1px solid #E7E5E4; border-radius: 22px; padding: 20px;
+      box-shadow: 0 8px 24px rgba(28, 25, 23, 0.05); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(28, 25, 23, 0.55);
+      backdrop-filter: blur(6px); z-index: 50; justify-content: center; align-items: center; padding: 14px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 24px; width: 100%; max-width: 450px; position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .close-btn { position: absolute; top: 14px; right: 18px; background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="brand-wrap">
+    <div class="brand-badge">BS</div>
+    <span class="brand-name">BookingSite</span>
+  </a>
+  <div style="display:flex; gap:8px;">
+    <a href="index.html" class="btn btn-outline">← Home</a>
+    <a href="dashboard.html" class="btn btn-primary">Partner Login</a>
+  </div>
+</header>
+<div class="container">
+  <div style="margin-bottom:18px;">
+    <h1 style="font-size:1.75rem; font-weight:800; letter-spacing:-0.5px;">Explore Verified Businesses</h1>
+    <p style="color:var(--muted); font-size:0.94rem; margin-top:4px;">Search by business name, specialty, PIN code, city, or state across India.</p>
+  </div>
+
+  <div class="search-panel">
+    <div class="search-grid">
+      <input type="text" id="q-name" placeholder="🔍 Business name or service (e.g. Dental, Gym)" oninput="filterBusinesses()" />
+      <input type="text" id="q-loc" placeholder="📍 PIN code, City, or State (e.g. Silvassa, 396230)" oninput="filterBusinesses()" />
+      <select id="q-cat" onchange="filterBusinesses()">
+        <option value="">All Categories</option>
+        <option>Hospitals & Clinics</option>
+        <option>Nutritionists & Dietitians</option>
+        <option>Spa & Grooming</option>
+        <option>Gyms & Fitness</option>
+        <option>Schools & Education</option>
+        <option>Real Estate</option>
+        <option>Studios</option>
+        <option>Astrology & Spiritual</option>
+        <option>Lawyers & Legal</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="results-header" style="display:flex; justify-content:space-between; align-items:center;">
+    <h2 id="results-title" style="font-size:1.15rem; font-weight:800;">All Verified Listings</h2>
+    <span id="results-count" style="color:var(--muted); font-size:0.85rem; font-weight:700;"></span>
+  </div>
+  <div class="biz-grid" id="exact-list">
+    <p style="color:var(--muted);">Loading verified businesses...</p>
+  </div>
+
+  <div id="nearby-section" style="display:none; margin-top:34px; padding-top:24px; border-top:1px dashed var(--border);">
+    <h2 id="nearby-title" style="font-size:1.15rem; font-weight:800; color:var(--accent);">Nearby Cities & Same State</h2>
+    <p style="color:var(--muted); font-size:0.86rem; margin-top:2px;">Other verified professionals near your searched location</p>
+    <div class="biz-grid" id="nearby-list"></div>
+  </div>
+</div>
+
+<div class="modal" id="booking-modal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="document.getElementById('booking-modal').style.display='none'">&times;</button>
+    <h3 id="modal-biz-title" style="font-weight:800;">Book Appointment</h3>
+    <p id="modal-biz-sub" style="color:var(--accent); font-size:0.85rem; font-weight:700; margin-bottom:14px;"></p>
+    <form onsubmit="submitBooking(event)">
+      <input type="hidden" id="book-biz-id" />
+      <input type="hidden" id="book-biz-phone" />
+      <input type="hidden" id="book-biz-pin" />
+      <div class="form-group">
+        <label>Service / Specialty Needed</label>
+        <input type="text" id="book-service" placeholder="e.g. Consultation / Checkup" required />
+      </div>
+      <div class="form-group">
+        <label>Visit Mode</label>
+        <select id="book-mode">
+          <option>In-Person Visit</option>
+          <option>Online / Video Call</option>
+          <option>Home Visit</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <div class="form-group" style="flex:1;">
+          <label>Date</label>
+          <input type="date" id="book-date" required />
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label>Preferred Time</label>
+          <input type="text" id="book-slot" placeholder="e.g. 05:30 PM" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Your Full Name</label>
+        <input type="text" id="book-name" placeholder="Enter your name" required />
+      </div>
+      <div class="form-group">
+        <label>Your WhatsApp Number (10-Digit)</label>
+        <input type="tel" id="book-phone" maxlength="10" placeholder="e.g. 9876543210" required />
+      </div>
+      <div class="form-group">
+        <label>Notes (Optional)</label>
+        <input type="text" id="book-notes" placeholder="Any symptoms or details" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">Confirm & Send WhatsApp →</button>
+    </form>
+  </div>
+</div>
+<script>
+  const SUPABASE_URL = "https://" + "lizpeqtrcolscqahrkrv" + ".supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." + "eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpenBlcXRyY29sc2NxYWhya3J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzY5NDksImV4cCI6MjExMjMxMjk0OX0." + "cEKKxIDb42spP1JxKObxnM5baNmhWkp89KNsmGajm6A";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let allActiveBusinesses = [];
+
+  async function loadAllBusinesses() {
+    const nowIso = new Date().toISOString();
+    const { data, error } = await db
+      .from("businesses")
+      .select("*")
+      .eq("is_verified", true)
+      .gt("plan_expires_at", nowIso)
+      .order("plan_type", { ascending: false });
+
+    if (error) {
+      document.getElementById("exact-list").innerHTML = `<p style="color:#DC2626;">Error loading businesses: ${error.message}</p>`;
+      return;
+    }
+    allActiveBusinesses = data || [];
+    filterBusinesses();
+  }
+
+  function renderCard(b) {
+    const expText = b.experience_years ? (/year|yr/i.test(b.experience_years) ? b.experience_years : `${b.experience_years} Years`) : '5+ Years';
+    const initials = (b.business_name || 'BS').slice(0, 2).toUpperCase();
+    const avatarHtml = b.photo_url
+      ? `<img src="${b.photo_url}" alt="${b.business_name}" style="width:54px; height:54px; border-radius:16px; object-fit:cover; border:1px solid #E7E5E4; flex-shrink:0;" onerror="this.style.display='none'" />`
+      : `<div style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,#FFF1EB,#FED7AA); color:#C2410C; font-weight:800; font-size:1.1rem; display:flex; align-items:center; justify-content:center; border:1px solid #FED7AA; flex-shrink:0;">${initials}</div>`;
+
+    return `
+      <div class="biz-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
+            <span style="font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${b.plan_type === 'pro' ? '#FFF1EB' : '#F5F5F4'}; color:${b.plan_type === 'pro' ? '#C2410C' : '#57534E'}; border:1px solid ${b.plan_type === 'pro' ? '#FED7AA' : '#E7E5E4'};">
+              ${b.plan_type === 'pro' ? '★ FEATURED PRO' : '✓ VERIFIED'}
+            </span>
+            <span style="font-size:0.78rem; font-weight:800; color:#1C1917; background:#FAF8F5; padding:4px 11px; border-radius:99px; border:1px solid #E7E5E4;">
+              Fees: ${b.fee_info || 'Direct Booking'}
+            </span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            ${avatarHtml}
+            <div>
+              <h4 style="font-size:1.12rem; font-weight:800; color:#1C1917; line-height:1.25;">${b.business_name}</h4>
+              <p style="color:#E85D2A; font-size:0.84rem; font-weight:700; margin-top:2px;">${b.sub_specialty}</p>
+              <p style="color:#57534E; font-size:0.8rem; font-weight:600; margin-top:2px;">Experience: ${expText}</p>
+            </div>
+          </div>
+          <div style="margin:12px 0; padding:10px 12px; border-radius:14px; background:#FAF8F5; border:1px solid #E7E5E4; font-size:0.82rem; color:#57534E;">
+            <div>📍 ${b.address ? b.address + ', ' : ''}${b.city}, ${b.state} (${b.pincode})</div>
+            <div style="color:#15803D; font-weight:700; margin-top:4px;">● Slots Available Today</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <a href="tel:+91${b.phone}" class="btn btn-outline" style="padding:11px 16px; font-size:0.86rem;" title="Call">📞</a>
+          <button class="btn btn-primary" style="flex:1; padding:11px 16px; font-size:0.88rem;" onclick="openDirectBooking('${b.id}','${b.business_name.replace(/'/g, "\\'")}','${b.phone}','${b.pincode}')">Book Appointment →</button>
+        </div>
+      </div>`;
+  }
+    function filterBusinesses() {
+    const qName = document.getElementById("q-name").value.trim().toLowerCase();
+    const qLoc = document.getElementById("q-loc").value.trim().toLowerCase();
+    const qCat = document.getElementById("q-cat").value;
+
+    const exact = allActiveBusinesses.filter(b => {
+      const matchName = !qName ||
+        (b.business_name || "").toLowerCase().includes(qName) ||
+        (b.sub_specialty || "").toLowerCase().includes(qName) ||
+        (b.category || "").toLowerCase().includes(qName);
+
+      const matchLoc = !qLoc ||
+        (b.pincode || "").toLowerCase().includes(qLoc) ||
+        (b.city || "").toLowerCase().includes(qLoc) ||
+        (b.state || "").toLowerCase().includes(qLoc) ||
+        (b.address || "").toLowerCase().includes(qLoc);
+
+      const matchCat = !qCat || b.category === qCat;
+      return matchName && matchLoc && matchCat;
+    });
+
+    document.getElementById("results-title").innerText = (qName || qLoc || qCat) ? "Matching Businesses" : "All Verified Listings";
+    document.getElementById("results-count").innerText = `${exact.length} found`;
+    document.getElementById("exact-list").innerHTML = exact.length
+      ? exact.map(renderCard).join("")
+      : `<p style="color:var(--muted);">No exact matches found for your search. Try another city, state, or business name.</p>`;
+
+    const nearbySec = document.getElementById("nearby-section");
+    if (qLoc && exact.length > 0) {
+      const matchedStates = [...new Set(exact.map(b => (b.state || "").toLowerCase()))];
+      const exactIds = new Set(exact.map(b => b.id));
+      const nearby = allActiveBusinesses.filter(b =>
+        !exactIds.has(b.id) &&
+        matchedStates.includes((b.state || "").toLowerCase()) &&
+        (!qCat || b.category === qCat)
+      );
+
+      if (nearby.length > 0) {
+        nearbySec.style.display = "block";
+        document.getElementById("nearby-list").innerHTML = nearby.map(renderCard).join("");
+      } else {
+        nearbySec.style.display = "none";
+      }
+    } else {
+      nearbySec.style.display = "none";
+    }
+  }
+
+  function openDirectBooking(id, name, phone, pin) {
+    document.getElementById("book-biz-id").value = id;
+    document.getElementById("book-biz-phone").value = phone;
+    document.getElementById("book-biz-pin").value = pin;
+    document.getElementById("modal-biz-title").innerText = "Book with " + name;
+    document.getElementById("modal-biz-sub").innerText = "Instant Direct WhatsApp Confirmation";
+    document.getElementById("book-date").valueAsDate = new Date();
+    document.getElementById("booking-modal").style.display = "flex";
+  }
+
+  async function submitBooking(e) {
+    e.preventDefault();
+    const bizPhone = document.getElementById("book-biz-phone").value;
+    const bizName = document.getElementById("modal-biz-title").innerText.replace("Book with ", "");
+    const appt = {
+      business_id: document.getElementById("book-biz-id").value,
+      pincode: document.getElementById("book-biz-pin").value,
+      sub_specialty: document.getElementById("book-service").value,
+      service_mode: document.getElementById("book-mode").value,
+      appointment_date: document.getElementById("book-date").value,
+      time_slot: document.getElementById("book-slot").value,
+      customer_name: document.getElementById("book-name").value,
+      customer_phone: document.getElementById("book-phone").value,
+      extra_details: document.getElementById("book-notes").value
+    };
+    const { error } = await db.from("appointments").insert([appt]);
+    if (error) { alert("Booking error: " + error.message); return; }
+
+    document.getElementById("booking-modal").style.display = "none";
+    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via BookingSite:\nClient: ${appt.customer_name} (${appt.customer_phone})\nService: ${appt.sub_specialty} (${appt.service_mode})\nDate: ${appt.appointment_date} at ${appt.time_slot}`);
+    window.open("https://wa.me" + "/91" + bizPhone + "?text=" + msg, "_blank");
+  }
+
+  loadAllBusinesses();
+</script>
+</body>
+</html>

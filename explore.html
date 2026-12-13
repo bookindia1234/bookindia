@@ -226,6 +226,14 @@
           </div>
           <div style="margin:12px 0; padding:10px 12px; border-radius:14px; background:#FAF8F5; border:1px solid #E7E5E4; font-size:0.82rem; color:#57534E;">
             <div>📍 ${b.address ? b.address + ', ' : ''}${b.city}, ${b.state} (${b.pincode})</div>
+             ${(() => {
+              let ex = {};
+              try { ex = b.extra_contacts ? JSON.parse(b.extra_contacts) : {}; } catch (e) {}
+              let out = '';
+              if (ex.phones) out += `<div style="margin-top:4px;">📞 More Numbers: ${ex.phones}</div>`;
+              if (ex.emails) out += `<div style="margin-top:4px;">✉️ Email: ${ex.emails}</div>`;
+              return out;
+            })()}
             <div style="color:#15803D; font-weight:700; margin-top:4px;">● Slots Available Today</div>
           </div>
                               ${(() => {

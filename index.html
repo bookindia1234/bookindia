@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BookingSite — Direct Appointments Across India</title>
+  <title>Townup — Instant Appointments Across India</title>
   <link href="https://googleapis.com" rel="stylesheet" />
   <script>
     document.write('<scr'+'ipt src="https://cdnjs.'+'https://cloudflare.com"></scr'+'ipt>');
@@ -127,15 +127,15 @@
 <canvas id="bg-canvas"></canvas>
 <div id="auth-gate" style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:#FAF8F5;">
   <div style="background:#FFFFFF; border:1px solid #E7E5E4; border-radius:26px; padding:32px 26px; width:100%; max-width:410px; text-align:center; box-shadow:0 18px 40px rgba(28,25,23,0.06);">
-    <div class="brand-badge" style="margin:0 auto 14px; width:46px; height:46px; font-size:1.1rem;">BS</div>
-    <h2 style="font-size:1.55rem; font-weight:800; letter-spacing:-0.5px; margin-bottom:6px;">Welcome to BookingSite</h2>
+    <div class="brand-badge" style="margin:0 auto 14px; width:46px; height:46px; font-size:1.1rem;">TU</div>
+    <h2 style="font-size:1.55rem; font-weight:800; letter-spacing:-0.5px; margin-bottom:6px;">Welcome to Townup</h2>
     <p style="color:#57534E; font-size:0.9rem; margin-bottom:22px;">Enter your details once to book appointments directly across India.</p>
 
     <form onsubmit="instantEnter(event)">
       <input type="text" id="user-login-name" placeholder="Your Full Name" required style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid #E7E5E4; background:#FAF8F5; margin-bottom:10px; font-size:0.92rem;" />
       <input type="tel" id="user-login-phone" maxlength="10" placeholder="10-Digit Mobile Number (+91)" required style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid #E7E5E4; background:#FAF8F5; margin-bottom:10px; font-size:0.92rem;" />
       <input type="email" id="user-login-email" placeholder="Your Email Address" required style="width:100%; padding:12px 14px; border-radius:12px; border:1px solid #E7E5E4; background:#FAF8F5; margin-bottom:14px; font-size:0.92rem;" />
-      <button type="submit" class="btn btn-primary" style="width:100%;">Continue to BookingSite→</button>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Continue to Townup→</button>
     </form>
   </div>
 </div>
@@ -144,8 +144,8 @@
   
 <header>
   <a href="#" class="brand-wrap">
-    <div class="brand-badge">BS</div>
-    <span class="brand-name">BookingSite</span>
+    <div class="brand-badge">TU</div>
+    <span class="brand-name">Townup</span>
   </a>
   <div style="display:flex; align-items:center; gap:8px;">
     <button class="btn btn-outline" style="padding:8px 14px; font-size:0.82rem;" onclick="openBizModal('basic')">+ List Business</button>
@@ -323,8 +323,8 @@
   <footer style="background:var(--card); border-top:1px solid var(--border); padding:44px 6% 32px; color:var(--ink);">
   <div style="max-width:1040px; margin:0 auto;">
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-      <div class="brand-badge" style="width:34px; height:34px; font-size:0.85rem;">BS</div>
-      <span class="brand-name" style="font-size:1.15rem;">BookingSite</span>
+      <div class="brand-badge" style="width:34px; height:34px; font-size:0.85rem;">TU</div>
+      <span class="brand-name" style="font-size:1.15rem;">Townup</span>
     </div>
     <p style="color:var(--muted); font-size:0.9rem; margin-bottom:28px;">Built for direct appointments across India.</p>
 
@@ -342,13 +342,13 @@
       <div>
         <div style="font-size:0.74rem; font-weight:800; letter-spacing:0.8px; color:var(--muted); margin-bottom:12px;">SUPPORT</div>
         <div style="display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:var(--ink);">
-          <span>support@bookingsite.in</span>
+          <span>support@townup.in</span>
         </div>
       </div>
     </div>
 
     <div style="border-top:1px solid var(--border); padding-top:20px; color:var(--muted); font-size:0.82rem;">
-      © 2026 BookingSite. All rights reserved.
+      © 2026 Townup. All rights reserved.
     </div>
   </div>
 </footer>
@@ -556,7 +556,7 @@ let query = db.from("businesses")
     if (error) { alert("Error: " + error.message); return; }
 
     alert(`Appointment sent directly to ${bizName}! Opening WhatsApp...`);
-    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via BookingSite:\nPatient/Client: ${payload.customer_name} (${payload.customer_phone})\nService: ${payload.sub_specialty} (${payload.service_mode})\nDate & Time: ${payload.appointment_date} at ${payload.time_slot}\nDetails: ${payload.extra_details}`);
+    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via Townup:\nPatient/Client: ${payload.customer_name} (${payload.customer_phone})\nService: ${payload.sub_specialty} (${payload.service_mode})\nDate & Time: ${payload.appointment_date} at ${payload.time_slot}\nDetails: ${payload.extra_details}`);
             window.open("https://wa.me/91" + bizPhone + "?text=" + msg, "_blank");
     closeModal("booking-modal");
   }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Explore Businesses Across India — BookingSite</title>
+  <title>Explore Businesses Across India — Townup</title>
   <link href="https://googleapis.com" rel="stylesheet" />
   <script>
     document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');
@@ -71,8 +71,8 @@
 <body>
 <header>
   <a href="index.html" class="brand-wrap">
-    <div class="brand-badge">BS</div>
-    <span class="brand-name">BookingSite</span>
+    <div class="brand-badge">TU</div>
+    <span class="brand-name">Townup</span>
   </a>
   <div style="display:flex; gap:8px;">
     <a href="index.html" class="btn btn-outline">← Home</a>
@@ -200,7 +200,7 @@
 
   function renderCard(b) {
     const expText = b.experience_years ? (/year|yr/i.test(b.experience_years) ? b.experience_years : `${b.experience_years} Years`) : '5+ Years';
-    const initials = (b.business_name || 'BS').slice(0, 2).toUpperCase();
+    const initials = (b.business_name || 'TU').slice(0, 2).toUpperCase();
     const avatarHtml = b.photo_url
       ? `<img src="${b.photo_url}" alt="${b.business_name}" style="width:54px; height:54px; border-radius:16px; object-fit:cover; border:1px solid #E7E5E4; flex-shrink:0;" onerror="this.style.display='none'" />`
       : `<div style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,#FFF1EB,#FED7AA); color:#C2410C; font-weight:800; font-size:1.1rem; display:flex; align-items:center; justify-content:center; border:1px solid #FED7AA; flex-shrink:0;">${initials}</div>`;
@@ -497,7 +497,7 @@
     if (error) { alert("Booking error: " + error.message); return; }
 
     document.getElementById("booking-modal").style.display = "none";
-    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via BookingSite:\nClient: ${appt.customer_name} (${appt.customer_phone})\nService: ${appt.sub_specialty} (${appt.service_mode})\nDate: ${appt.appointment_date} at ${appt.time_slot}`);
+    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via Townup:\nClient: ${appt.customer_name} (${appt.customer_phone})\nService: ${appt.sub_specialty} (${appt.service_mode})\nDate: ${appt.appointment_date} at ${appt.time_slot}`);
     window.open("https://wa.me" + "/91" + bizPhone + "?text=" + msg, "_blank");
   }
 

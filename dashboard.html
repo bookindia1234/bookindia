@@ -357,7 +357,7 @@
               const todayStr = new Date().toISOString().split("T")[0];
               const isClosedToday = t.closed_date === todayStr;
               return `<button class="btn ${isClosedToday ? 'btn-danger' : 'btn-outline'}" onclick="toggleClosedToday(${idx})">${isClosedToday ? '🔴 Closed Today (Tap to Open)' : '🟢 Open Today (Tap to Close)'}</button>`;
-            })()}
+                     })()}
             <button class="btn btn-danger" onclick="deleteBranchById('${b.id}', '${b.business_name.replace(/'/g, "\\'")}', '${b.city}')">🗑️ Delete</button>
           </div>
 

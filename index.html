@@ -273,7 +273,6 @@
       
        <div style="display:flex; gap:8px;" class="form-group">
         <input type="text" id="biz-exp" placeholder="Experience (e.g. 8 Yrs Exp)" required />
-        <input type="text" id="biz-fee" placeholder="Fee (e.g. ₹300 / Free Trial)" required />
        </div>
       <div class="form-group">
         <label>WhatsApp Number (Appointments arrive here) & Email</label>
@@ -562,7 +561,6 @@ let query = db.from("businesses")
       category: document.getElementById("biz-cat").value,
       sub_specialty: document.getElementById("biz-spec").value,
       experience_years: document.getElementById("biz-exp").value.trim() || "5+ Yrs Exp",
-      fee_info: document.getElementById("biz-fee").value.trim() || "Direct Visit",
       photo_url: uploadedPhotoUrl,
       pincode: document.getElementById("biz-pin").value,
       address: document.getElementById("biz-address").value.trim(),

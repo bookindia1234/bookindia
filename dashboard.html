@@ -264,8 +264,8 @@
   const { data: allBranches } = await db.from("businesses").select("*").or(`owner_email.eq.${ownerEmailGlobal},phone.eq.${val}`);
   myBusinesses = allBranches || [validAccount];
     
- localStorage.setItem("townup_partner_id", idInput);
- localStorage.setItem("townup_partner_pw", passInput);
+ localStorage.setItem("townup_partner_id", val);
+ localStorage.setItem("townup_partner_pw", pass);
     document.getElementById("login-card").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
     document.getElementById("logout-btn").style.display = "inline-block";

@@ -218,9 +218,24 @@
               if (ex.emails) out += `<div style="margin-top:4px;">✉️ Email: ${ex.emails}</div>`;
               return out;
             })()}
-            <div style="color:#15803D; font-weight:700; margin-top:4px;">● Slots Available Today</div>
+                        ${(() => {
+              let t = {};
+              try { t = b.timings ? JSON.parse(b.timings) : {}; } catch (e) {}
+              const todayStr = new Date().toISOString().split("T")[0];
+              const dayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+              const isClosed = (t.closed_date === todayStr) || (t.closed_day && t.closed_day === dayName);
+              const hoursText = t.hours ? `🕒 ${t.hours}` : "";
+              const offText = t.closed_day ? ` • Closed ${t.closed_day}s` : "";
+              return `
+                ${(hoursText || offText) ? `<div style="margin-top:4px; color:#1C1917; font-weight:600;">${hoursText}${offText}</div>` : ''}
+                ${isClosed
+                  ? `<div style="color:#DC2626; font-weight:800; margin-top:4px;">🔴 Closed Today (Book for another date)</div>`
+                  : `<div style="color:#15803D; font-weight:700; margin-top:4px;">● Open Today — Slots Available</div>`
+                }
+              `;
+            })()}
           </div>
-                              ${(() => {
+                           ${(() => {
             let sList = [];
             try { sList = b.staff ? JSON.parse(b.staff) : []; } catch (e) { sList = []; }
             if (!sList.length) return '';
@@ -443,6 +458,15 @@
   document.getElementById("book-date").valueAsDate = new Date();
 
   const biz = allActiveBusinesses.find(x => x.id === id);
+        let t = {};
+    try { t = (biz && biz.timings) ? JSON.parse(biz.timings) : {}; } catch (e) {}
+    const todayStr = new Date().toISOString().split("T")[0];
+    const dayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+    const isClosed = (t.closed_date === todayStr) || (t.closed_day && t.closed_day === dayName);
+    let subNote = "Instant Direct WhatsApp Confirmation";
+    if (t.hours) subNote = `🕒 ${t.hours}` + (t.closed_day ? ` (Closed ${t.closed_day}s)` : "");
+    if (isClosed) subNote = `🔴 Closed Today — Please select an upcoming open date`;
+    document.getElementById("modal-biz-sub").innerText = subNote;
   let sList = [];
   try { sList = (biz && biz.staff) ? JSON.parse(biz.staff) : []; } catch (e) { sList = []; }
   const staffGroup = document.getElementById("staff-select-group");

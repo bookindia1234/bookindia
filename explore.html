@@ -136,18 +136,6 @@
         <label>Select Specialist / Doctor</label>
         <select id="book-staff"></select>
             </div>
-      <div class="form-group">
-        <label>Service / Specialty Needed</label>
-        <input type="text" id="book-service" placeholder="e.g. Consultation / Checkup" required />
-      </div>
-      <div class="form-group">
-        <label>Visit Mode</label>
-        <select id="book-mode">
-          <option>In-Person Visit</option>
-          <option>Online / Video Call</option>
-          <option>Home Visit</option>
-        </select>
-      </div>
       <div style="display:flex; gap:10px;">
         <div class="form-group" style="flex:1;">
           <label>Date</label>
@@ -165,10 +153,6 @@
       <div class="form-group">
         <label>Your WhatsApp Number (10-Digit)</label>
         <input type="tel" id="book-phone" maxlength="10" placeholder="e.g. 9876543210" required />
-      </div>
-      <div class="form-group">
-        <label>Notes (Optional)</label>
-        <input type="text" id="book-notes" placeholder="Any symptoms or details" />
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%; padding:13px;">Confirm & Send WhatsApp →</button>
     </form>
@@ -479,25 +463,22 @@
     e.preventDefault();
     const bizPhone = document.getElementById("book-biz-phone").value;
     const bizName = document.getElementById("modal-biz-title").innerText.replace("Book with ", "");
-    const chosenStaff = document.getElementById("book-staff").value;
-    const rawService = document.getElementById("book-service").value;
-    const finalService = chosenStaff ? `[${chosenStaff}] ${rawService}` : rawService;
+     const chosenStaff = document.getElementById("book-staff").value || "Direct Appointment";
     const appt = {
       business_id: document.getElementById("book-biz-id").value,
       pincode: document.getElementById("book-biz-pin").value,
-      sub_specialty: finalService,
-      service_mode: document.getElementById("book-mode").value,
+      sub_specialty: chosenStaff,
+      service_mode: "Direct Visit",
       appointment_date: document.getElementById("book-date").value,
       time_slot: document.getElementById("book-slot").value,
       customer_name: document.getElementById("book-name").value,
-      customer_phone: document.getElementById("book-phone").value,
-      extra_details: document.getElementById("book-notes").value
+      customer_phone: document.getElementById("book-phone").value
     };
     const { error } = await db.from("appointments").insert([appt]);
     if (error) { alert("Booking error: " + error.message); return; }
 
     document.getElementById("booking-modal").style.display = "none";
-    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via Townup:\nClient: ${appt.customer_name} (${appt.customer_phone})\nService: ${appt.sub_specialty} (${appt.service_mode})\nDate: ${appt.appointment_date} at ${appt.time_slot}`);
+    const msg = encodeURIComponent(`Hello ${bizName}, new appointment via Townup:\nClient: ${appt.customer_name} (${appt.customer_phone})\nService: ${appt.sub_specialty}\nDate: ${appt.appointment_date} at ${appt.time_slot}`);
     window.open("https://wa.me" + "/91" + bizPhone + "?text=" + msg, "_blank");
   }
 

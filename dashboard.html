@@ -129,7 +129,6 @@
     <input type="text" id="edit-address" placeholder="e.g. 2nd Floor, City Center Mall, MG Road" />
     <div style="display:flex; gap:10px;">
       <div style="flex:1;"><label>Experience</label><input type="text" id="edit-exp" /></div>
-      <div style="flex:1;"><label>Consultation / Visit Fee</label><input type="text" id="edit-fee" /></div>
     </div>
     <div style="display:flex; gap:10px;">
       <div style="flex:1;"><label>6-Digit PIN Code</label><input type="text" id="edit-pin" maxlength="6" /></div>
@@ -351,13 +350,6 @@
             <button class="btn btn-primary" onclick="toggleBranchAppts('appts-box-${b.id}')">📅 Appointments (${branchAppts.length})</button>
             <button class="btn btn-outline" onclick="openEditModal(${idx})">✏️ Edit Details</button>
             <button class="btn btn-outline" onclick="openStaffModal(${idx})">👥 Specialists / Team</button>
-                        ${(() => {
-              let t = {};
-              try { t = b.timings ? JSON.parse(b.timings) : {}; } catch (e) {}
-              const todayStr = new Date().toISOString().split("T")[0];
-              const isClosedToday = t.closed_date === todayStr;
-              return `<button class="btn ${isClosedToday ? 'btn-danger' : 'btn-outline'}" onclick="toggleClosedToday(${idx})">${isClosedToday ? '🔴 Closed Today (Tap to Open)' : '🟢 Open Today (Tap to Close)'}</button>`;
-                     })()}
             <button class="btn btn-danger" onclick="deleteBranchById('${b.id}', '${b.business_name.replace(/'/g, "\\'")}', '${b.city}')">🗑️ Delete</button>
           </div>
 
@@ -379,7 +371,6 @@
     document.getElementById("edit-name").value = b.business_name;
     document.getElementById("edit-spec").value = b.sub_specialty;
     document.getElementById("edit-exp").value = b.experience_years || "";
-    document.getElementById("edit-fee").value = b.fee_info || "";
     document.getElementById("edit-pin").value = b.pincode;
     document.getElementById("edit-address").value = b.address || "";
     document.getElementById("edit-city").value = b.city;
@@ -418,7 +409,6 @@
       business_name: document.getElementById("edit-name").value.trim(),
       sub_specialty: document.getElementById("edit-spec").value.trim(),
       experience_years: document.getElementById("edit-exp").value.trim(),
-      fee_info: document.getElementById("edit-fee").value.trim(),
       pincode: document.getElementById("edit-pin").value.trim(),
       address: document.getElementById("edit-address").value.trim(),
       city: document.getElementById("edit-city").value.trim(),
@@ -431,8 +421,7 @@
    }),
             timings: JSON.stringify({
         hours: document.getElementById("edit-hours").value.trim(),
-        closed_day: document.getElementById("edit-closed-day").value,
-        closed_date: (() => { try { return JSON.parse(b.timings || "{}").closed_date || ""; } catch (e) { return ""; } })()
+        closed_day: document.getElementById("edit-closed-day").value
       }),
       photo_url: finalPhotoUrl
     };
@@ -442,18 +431,6 @@
     alert("✅ Branch updated!");
     document.getElementById("login-id").value = updates.phone;
     loginBusiness();
-  }
-  async function toggleClosedToday(idx) {
-    const b = myBusinesses[idx];
-    let t = {};
-    try { t = b.timings ? JSON.parse(b.timings) : {}; } catch (e) {}
-    const todayStr = new Date().toISOString().split("T")[0];
-    t.closed_date = (t.closed_date === todayStr) ? "" : todayStr;
-
-    const { error } = await db.from("businesses").update({ timings: JSON.stringify(t) }).eq("id", b.id);
-    if (error) { alert("Error: " + error.message); return; }
-    b.timings = JSON.stringify(t);
-    renderAllBranches();
   }
   async function deleteBranchById(id, name, city) {
     if (!confirm(`Permanently delete "${name} (${city})"? Customers will no longer see it.`)) return;

@@ -196,9 +196,6 @@
             <span style="font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${b.plan_type === 'pro' ? '#FFF1EB' : '#F5F5F4'}; color:${b.plan_type === 'pro' ? '#C2410C' : '#57534E'}; border:1px solid ${b.plan_type === 'pro' ? '#FED7AA' : '#E7E5E4'};">
               ${b.plan_type === 'pro' ? '★ FEATURED PRO' : '✓ VERIFIED'}
             </span>
-            <span style="font-size:0.78rem; font-weight:800; color:#1C1917; background:#FAF8F5; padding:4px 11px; border-radius:99px; border:1px solid #E7E5E4;">
-              Fees: ${b.fee_info || 'Direct Booking'}
-            </span>
           </div>
           <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
             ${avatarHtml}
@@ -218,22 +215,15 @@
               if (ex.emails) out += `<div style="margin-top:4px;">✉️ Email: ${ex.emails}</div>`;
               return out;
             })()}
-                        ${(() => {
-              let t = {};
-              try { t = b.timings ? JSON.parse(b.timings) : {}; } catch (e) {}
-              const todayStr = new Date().toISOString().split("T")[0];
-              const dayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
-              const isClosed = (t.closed_date === todayStr) || (t.closed_day && t.closed_day === dayName);
-              const hoursText = t.hours ? `🕒 ${t.hours}` : "";
-              const offText = t.closed_day ? ` • Closed ${t.closed_day}s` : "";
-              return `
-                ${(hoursText || offText) ? `<div style="margin-top:4px; color:#1C1917; font-weight:600;">${hoursText}${offText}</div>` : ''}
-                ${isClosed
-                  ? `<div style="color:#DC2626; font-weight:800; margin-top:4px;">🔴 Closed Today (Book for another date)</div>`
-                  : `<div style="color:#15803D; font-weight:700; margin-top:4px;">● Open Today — Slots Available</div>`
-                }
-              `;
-            })()}
+                    ${(() => {
+           let t = {};
+           try { t = b.timings ? JSON.parse(b.timings) : {}; } catch (e) {}
+           const hoursText = t.hours ? `🕒 ${t.hours}` : "";
+           const offText = t.closed_day ? ` • Closed ${t.closed_day}s` : "";
+           return (hoursText || offText)
+             ? `<div style="margin-top:4px; color:#1C1917; font-weight:600;">${hoursText}${offText}</div>`
+             : '';
+         })()}
           </div>
                            ${(() => {
             let sList = [];
@@ -460,12 +450,8 @@
   const biz = allActiveBusinesses.find(x => x.id === id);
         let t = {};
     try { t = (biz && biz.timings) ? JSON.parse(biz.timings) : {}; } catch (e) {}
-    const todayStr = new Date().toISOString().split("T")[0];
-    const dayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
-    const isClosed = (t.closed_date === todayStr) || (t.closed_day && t.closed_day === dayName);
     let subNote = "Instant Direct WhatsApp Confirmation";
     if (t.hours) subNote = `🕒 ${t.hours}` + (t.closed_day ? ` (Closed ${t.closed_day}s)` : "");
-    if (isClosed) subNote = `🔴 Closed Today — Please select an upcoming open date`;
     document.getElementById("modal-biz-sub").innerText = subNote;
   let sList = [];
   try { sList = (biz && biz.staff) ? JSON.parse(biz.staff) : []; } catch (e) { sList = []; }

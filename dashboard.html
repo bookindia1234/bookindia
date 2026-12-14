@@ -247,7 +247,10 @@
   ownerEmailGlobal = validAccount.owner_email;
   const { data: allBranches } = await db.from("businesses").select("*").or(`owner_email.eq.${ownerEmailGlobal},phone.eq.${val}`);
   myBusinesses = allBranches || [validAccount];
-
+    
+ localStorage.setItem("townup_partner_id", idInput);
+ localStorage.setItem("townup_partner_pw", passInput);
+    document.getElementById("logout-btn").style.display = "inline-flex";
     document.getElementById("login-card").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
     document.getElementById("logout-btn").style.display = "inline-block";
@@ -609,6 +612,21 @@
 
     b.staff = JSON.stringify(list);
     renderStaffList();
+  }
+    window.addEventListener("DOMContentLoaded", () => {
+    const savedId = localStorage.getItem("townup_partner_id");
+    const savedPw = localStorage.getItem("townup_partner_pw");
+    if (savedId && savedPw) {
+      document.getElementById("login-id").value = savedId;
+      document.getElementById("login-pass").value = savedPw;
+      loginBusiness();
+    }
+  });
+
+  function logoutPartner() {
+    localStorage.removeItem("townup_partner_id");
+    localStorage.removeItem("townup_partner_pw");
+    location.reload();
   }
 </script>
 </body>

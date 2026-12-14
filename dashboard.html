@@ -144,6 +144,22 @@
       <input type="text" id="edit-extra-phones" placeholder="e.g. 9876543210, 9123456789" />
       <label>Additional Business Emails (Optional, comma-separated)</label>
       <input type="text" id="edit-extra-emails" placeholder="e.g. reception@clinic.com, info@clinic.com" />
+        <label>Working Hours & Weekly Closed Day</label>
+    <div style="display:flex; gap:10px;">
+      <div style="flex:1;"><input type="text" id="edit-hours" placeholder="e.g. 10:00 AM - 8:00 PM" /></div>
+      <div style="flex:1;">
+        <select id="edit-closed-day">
+          <option value="">Open All 7 Days</option>
+          <option value="Sunday">Closed on Sunday</option>
+          <option value="Monday">Closed on Monday</option>
+          <option value="Tuesday">Closed on Tuesday</option>
+          <option value="Wednesday">Closed on Wednesday</option>
+          <option value="Thursday">Closed on Thursday</option>
+          <option value="Friday">Closed on Friday</option>
+          <option value="Saturday">Closed on Saturday</option>
+        </select>
+      </div>
+    </div>
     <label>Change Profile Photo / Logo (Optional)</label>
     <input type="file" id="edit-photo" accept="image/*" />
     <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="saveProfileChanges()">Save Changes</button>
@@ -250,7 +266,6 @@
     
  localStorage.setItem("townup_partner_id", idInput);
  localStorage.setItem("townup_partner_pw", passInput);
-    document.getElementById("logout-btn").style.display = "inline-flex";
     document.getElementById("login-card").style.display = "none";
     document.getElementById("dash-view").style.display = "block";
     document.getElementById("logout-btn").style.display = "inline-block";
@@ -336,6 +351,13 @@
             <button class="btn btn-primary" onclick="toggleBranchAppts('appts-box-${b.id}')">📅 Appointments (${branchAppts.length})</button>
             <button class="btn btn-outline" onclick="openEditModal(${idx})">✏️ Edit Details</button>
             <button class="btn btn-outline" onclick="openStaffModal(${idx})">👥 Specialists / Team</button>
+                        ${(() => {
+              let t = {};
+              try { t = b.timings ? JSON.parse(b.timings) : {}; } catch (e) {}
+              const todayStr = new Date().toISOString().split("T")[0];
+              const isClosedToday = t.closed_date === todayStr;
+              return `<button class="btn ${isClosedToday ? 'btn-danger' : 'btn-outline'}" onclick="toggleClosedToday(${idx})">${isClosedToday ? '🔴 Closed Today (Tap to Open)' : '🟢 Open Today (Tap to Close)'}</button>`;
+            })()}
             <button class="btn btn-danger" onclick="deleteBranchById('${b.id}', '${b.business_name.replace(/'/g, "\\'")}', '${b.city}')">🗑️ Delete</button>
           </div>
 
@@ -368,6 +390,10 @@
     try { extra = b.extra_contacts ? JSON.parse(b.extra_contacts) : {}; } catch (e) {}
     document.getElementById("edit-extra-phones").value = extra.phones || "";
     document.getElementById("edit-extra-emails").value = extra.emails || "";
+        let t = {};
+    try { t = b.timings ? JSON.parse(b.timings) : {}; } catch (e) {}
+    document.getElementById("edit-hours").value = t.hours || "";
+    document.getElementById("edit-closed-day").value = t.closed_day || "";
     document.getElementById("edit-photo").value = "";
     document.getElementById("edit-modal").style.display = "flex";
   }
@@ -403,6 +429,11 @@
      phones: document.getElementById("edit-extra-phones").value.trim(),
      emails: document.getElementById("edit-extra-emails").value.trim()
    }),
+            timings: JSON.stringify({
+        hours: document.getElementById("edit-hours").value.trim(),
+        closed_day: document.getElementById("edit-closed-day").value,
+        closed_date: (() => { try { return JSON.parse(b.timings || "{}").closed_date || ""; } catch (e) { return ""; } })()
+      }),
       photo_url: finalPhotoUrl
     };
     const { error } = await db.from("businesses").update(updates).eq("id", b.id);
@@ -412,7 +443,18 @@
     document.getElementById("login-id").value = updates.phone;
     loginBusiness();
   }
+  async function toggleClosedToday(idx) {
+    const b = myBusinesses[idx];
+    let t = {};
+    try { t = b.timings ? JSON.parse(b.timings) : {}; } catch (e) {}
+    const todayStr = new Date().toISOString().split("T")[0];
+    t.closed_date = (t.closed_date === todayStr) ? "" : todayStr;
 
+    const { error } = await db.from("businesses").update({ timings: JSON.stringify(t) }).eq("id", b.id);
+    if (error) { alert("Error: " + error.message); return; }
+    b.timings = JSON.stringify(t);
+    renderAllBranches();
+  }
   async function deleteBranchById(id, name, city) {
     if (!confirm(`Permanently delete "${name} (${city})"? Customers will no longer see it.`)) return;
     await db.from("appointments").delete().eq("business_id", id);

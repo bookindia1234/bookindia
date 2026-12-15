@@ -163,15 +163,16 @@
     <p style="color:var(--muted); margin-top:6px;">Choose a plan to get listed instantly.. Receive appointments straight to your WhatsApp & Partner Dashboard.</p>
     <div class="plans">
       <div class="plan-card">
-        <h3>Basic Plan</h3>
-        <div class="price">₹999 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ month</span></div>
-        <ul>
-          <li>✓ Listed in All-India 9-Category Directory</li>
-          <li>✓ Unlimited Direct Appointments</li>
-          <li>✓ WhatsApp + Partner Dashboard</li>
-          <li>✓ 1 Branch / Staff Calendar</li>
-        </ul>
-        <button class="btn btn-outline" style="width:100%;" onclick="openBizModal('basic')">Get Started — ₹999/mo</button>
+                    <span class="badge-pro" style="background:#15803D;">🎁 30-DAY FREE TRIAL</span>
+            <h3 style="margin-top:8px;">Basic Plan</h3>
+            <div class="price">₹0 <span style="font-size:0.9rem; font-weight:500; color:var(--muted);">for 30 days (then ₹999/mo)</span></div>
+            <ul>
+              <li>✓ Listed in All-India 9-Category Directory</li>
+              <li>✓ Unlimited Direct Appointments</li>
+              <li>✓ WhatsApp + Partner Dashboard</li>
+              <li>✓ 1 Branch / Staff Calendar</li>
+            </ul>
+            <button class="btn btn-outline" style="width:100%; border-color:#15803D; color:#15803D;" onclick="openBizModal('basic')">Start 30-Day Free Trial</button>
       </div>
       <div class="plan-card pro">
         <span class="badge-pro">MOST POPULAR</span>
@@ -248,7 +249,7 @@
       <div class="form-group">
         <label>Select Subscription Plan</label>
         <select id="biz-plan">
-          <option value="basic">Basic Plan — ₹999/month</option>
+          <option value="basic">Basic Plan — 30-Day Free Trial (₹999/mo after 30 days)</option>
           <option value="pro">Pro Plan — ₹1,999/month (Top Ranking)</option>
           <option value="sponsored">Sponsored Pro Plan — ₹2,999/mo (Unlimited Branches + #1 Top Ranking)</option>
         </select>
@@ -585,6 +586,28 @@ let query = db.from("businesses")
                 is_verified: false,
       
   };
+          if (bizData.plan_type === "basic") {
+      const { data: existing } = await db
+        .from("businesses")
+        .select("id")
+        .or(`phone.eq.${bizData.phone},owner_email.eq.${bizData.owner_email}`)
+        .limit(1);
+
+      if (existing && existing.length > 0) {
+        alert("This phone number or email has already used a 30-day free trial. Please choose Pro or Sponsored Pro, or renew inside Partner Dashboard.");
+        return;
+      }
+
+      bizData.is_verified = true;
+      bizData.plan_expires_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+      const { error } = await db.from("businesses").insert([bizData]);
+      if (error) { alert("Error: " + error.message); return; }
+
+      alert("🎉 Your 30-Day Free Trial is now LIVE! Redirecting to your Partner Dashboard...");
+      window.location.href = "dashboard.html";
+      return;
+          }
   const { error } = await db.from("businesses").insert([bizData]);
   if (error) { alert("Error: " + error.message); return; }
 

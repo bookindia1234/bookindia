@@ -190,11 +190,11 @@
       : `<div style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,#FFF1EB,#FED7AA); color:#C2410C; font-weight:800; font-size:1.1rem; display:flex; align-items:center; justify-content:center; border:1px solid #FED7AA; flex-shrink:0;">${initials}</div>`;
 
     return `
-      <div class="biz-card">
+      <div class="biz-card" style="${b.plan_type === 'sponsored' ? 'border:1.5px solid #F59E0B; box-shadow:0 8px 24px rgba(245,158,11,0.12);' : ''}">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
             <span style="font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${b.plan_type === 'pro' ? '#FFF1EB' : '#F5F5F4'}; color:${b.plan_type === 'pro' ? '#C2410C' : '#57534E'}; border:1px solid ${b.plan_type === 'pro' ? '#FED7AA' : '#E7E5E4'};">
-              ${b.plan_type === 'pro' ? '★ FEATURED PRO' : '✓ VERIFIED'}
+              ${b.plan_type === 'sponsored' ? '⚡ SPONSORED' : (b.plan_type === 'pro' ? '★ FEATURED PRO' : '✓ VERIFIED')}
             </span>
           </div>
           <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
@@ -330,6 +330,13 @@
 
       const matchCat = !qCat || b.category === qCat;
       return matchName && matchService && matchLoc && matchCat;
+    });
+        const rankScore = (p) => (p === "sponsored" ? 3 : p === "pro" ? 2 : 1);
+    exact.sort((a, b) => {
+      const diff = rankScore(b.plan_type) - rankScore(a.plan_type);
+      if (diff !== 0) return diff;
+      if (a.plan_type === "sponsored" && b.plan_type === "sponsored") return Math.random() - 0.5;
+      return 0;
     });
 
     const titleEl = document.getElementById("results-title");

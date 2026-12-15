@@ -577,8 +577,8 @@ let query = db.from("businesses")
   if (error) { alert("Error: " + error.message); return; }
 
           let payUrl = "https://payments.cashfree.com/forms/bookingsite-basic-999";
-    if (bizData.plan_type === "sponsored") payUrl = "https://payments.cashfree.com/forms/townup-sponsored-2999";
-    else if (bizData.plan_type === "pro") payUrl = "https://payments.cashfree.com/forms/bookingsite-pro-1999";
+        if (bizData.plan_type === "pro") payUrl = "https://payments.cashfree.com/forms/bookingsite-pro-1999";
+      else if (bizData.plan_type === "sponsored") payUrl = "https://payments.cashfree.com/forms/townup-sponsored-2999";
 
     alert("Listing saved! Redirecting to Cashfree secure payment to activate your business instantly...");
     window.location.href = payUrl;

@@ -238,6 +238,7 @@
         <select id="biz-plan">
           <option value="basic">Basic Plan — ₹999/month</option>
           <option value="pro">Pro Plan — ₹1,999/month (Top Ranking)</option>
+          <option value="sponsored">Sponsored Pro Plan — ₹2,999/mo (Unlimited Branches + #1 Top Ranking)</option>
         </select>
       </div>
       <div class="form-group">
@@ -569,15 +570,18 @@ let query = db.from("businesses")
       phone: document.getElementById("biz-phone").value,
       owner_email: document.getElementById("biz-email").value,
       password: document.getElementById("biz-pass").value.trim(),
-                is_verified: true,
-      plan_expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+                is_verified: false,
       
   };
   const { error } = await db.from("businesses").insert([bizData]);
   if (error) { alert("Error: " + error.message); return; }
 
-      alert("Test Mode: Business Listed & Activated for 30 Days!");
-    closeModal("biz-modal");
+          let payUrl = "https://payments.cashfree.com/forms/bookingsite-basic-999";
+    if (bizData.plan_type === "sponsored") payUrl = "https://payments.cashfree.com/forms/townup-sponsored-2999";
+    else if (bizData.plan_type === "pro") payUrl = "https://payments.cashfree.com/forms/bookingsite-pro-1999";
+
+    alert("Listing saved! Redirecting to Cashfree secure payment to activate your business instantly...");
+    window.location.href = payUrl;
   }
   function openDashModal() { document.getElementById("dash-modal").style.display = "flex"; }
 

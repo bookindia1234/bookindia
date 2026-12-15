@@ -321,7 +321,7 @@
                </div>
               </div>`;
           }).join("");
-
+        const daysLeft = b.plan_expires_at ? Math.max(0, Math.ceil((new Date(b.plan_expires_at) - new Date()) / (1000 * 60 * 60 * 24))) : 0;                                  
       return `
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
@@ -338,7 +338,7 @@
              ${b.plan_type === 'sponsored' ? '⚡ SPONSORED PRO (₹2,999)' : (b.plan_type === 'pro' ? '★ PRO PLAN (₹1,999)' : 'BASIC PLAN (₹999)')}
            </span>
            <span style="font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${isActive ? '#DCFCE7' : '#FEF2F2'}; color:${isActive ? '#15803D' : '#DC2626'};">
-             ${isActive ? '● ACTIVE' : '● INACTIVE'}
+                        ${isActive ? `● ACTIVE (${daysLeft}d left)` : '⚠️ EXPIRED — TAKE A PLAN'}
            </span>
          </div>
           </div>
@@ -467,7 +467,11 @@
   }
 
   async function addNewBranch() {
-    const isPro = myBusinesses.some(b => b.plan_type === "pro" && b.is_verified && b.plan_expires_at && new Date(b.plan_expires_at) > new Date());
+        const isPro = myBusinesses.some(b => (b.plan_type === "pro" || b.plan_type === "sponsored") && b.is_verified && b.plan_expires_at && new Date(b.plan_expires_at) > new Date());
+    if (!isPro && myBusinesses.length > 0) {
+      alert("Free Trial & Basic plans include 1 branch only. Please upgrade to Pro (₹1,999/mo) or Sponsored Pro (₹2,999/mo) to add unlimited branches!");
+      return;
+    }
     const isFirstBranch = myBusinesses.length === 0;
     const inheritActive = isPro || isFirstBranch;
 
@@ -484,7 +488,7 @@
     }
 
     const newBiz = {
-      plan_type: isPro ? "pro" : "basic",
+      plan_type: myBusinesses.find(b => b.plan_type === "sponsored")?.plan_type || (isPro ? "pro" : "basic"),
       business_name: document.getElementById("new-name").value.trim(),
       category: document.getElementById("new-cat").value,
       sub_specialty: document.getElementById("new-spec").value.trim(),

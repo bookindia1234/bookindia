@@ -96,8 +96,9 @@
         Your businesses are currently hidden from customer searches and cannot receive new appointments. Activate a 30-day plan now to unlock all benefits.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:10px;">
-        <a href="https://cashfree.com" target="_blank" class="btn btn-outline" style="border-color:#DC2626; color:#DC2626;">Activate Basic Plan (₹999/mo)</a>
-        <a href="https://cashfree.com" target="_blank" class="btn btn-primary">Activate Pro Plan (₹1,999/mo)</a>
+        <a href="https://payments.cashfree.com/forms/bookingsite-basic-999" target="_blank" class="btn btn-outline" style="border-color:#DC2626; color:#DC2626;">Renew Basic (₹999/mo)</a>
+        <a href="https://payments.cashfree.com/forms/bookingsite-pro-1999" target="_blank" class="btn btn-primary">Activate Pro Plan (₹1,999/mo)</a>
+        <a href="https://payments.cashfree.com/forms/townup-sponsored-2999" target="_blank" class="btn btn-primary" style="background:#D97706;">⚡ Sponsored Pro (#1 Top Rank — ₹2,999/mo)</a>
       </div>
     </div>
 
@@ -334,7 +335,7 @@
             </div>
                      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
            <span style="font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${b.plan_type === 'pro' ? '#FFF1EB' : '#F5F5F4'}; color:${b.plan_type === 'pro' ? '#C2410C' : '#57534E'}; border:1px solid ${b.plan_type === 'pro' ? '#FED7AA' : '#E7E5E4'};">
-             ${b.plan_type === 'pro' ? '★ PRO PLAN (₹1,999)' : 'BASIC PLAN (₹999)'}
+             ${b.plan_type === 'sponsored' ? '⚡ SPONSORED PRO (₹2,999)' : (b.plan_type === 'pro' ? '★ PRO PLAN (₹1,999)' : 'BASIC PLAN (₹999)')}
            </span>
            <span style="font-size:0.74rem; font-weight:800; padding:4px 10px; border-radius:99px; background:${isActive ? '#DCFCE7' : '#FEF2F2'}; color:${isActive ? '#15803D' : '#DC2626'};">
              ${isActive ? '● ACTIVE' : '● INACTIVE'}
@@ -343,10 +344,14 @@
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
-                                  ${!isActive ? `
-              <a href="https://cashfree.com" target="_blank" class="btn btn-outline" style="border-color:var(--accent); color:var(--accent);">💳 Activate / Renew Branch (₹999/mo)</a>
-              <a href="https://cashfree.com" target="_blank" class="btn btn-primary">★ Upgrade to Pro (₹1,999/mo Unlimited)</a>
-            ` : ''}
+                                           ${!isActive ? `
+           <a href="https://payments.cashfree.com/forms/bookingsite-basic-999" target="_blank" class="btn btn-outline" style="border-color:var(--accent); color:var(--accent);">Renew Basic (₹999/mo)</a>
+           <a href="https://payments.cashfree.com/forms/bookingsite-pro-1999" target="_blank" class="btn btn-primary">Activate Pro (₹1,999/mo Unlimited)</a>
+           <a href="https://payments.cashfree.com/forms/townup-sponsored-2999" target="_blank" class="btn btn-primary" style="background:#D97706;">⚡ Sponsored Pro (#1 Top Rank — ₹2,999/mo)</a>
+         ` : `
+           ${b.plan_type === 'basic' ? `<a href="https://payments.cashfree.com/forms/bookingsite-pro-1999" target="_blank" class="btn btn-primary">Upgrade to Pro (₹1,999/mo Unlimited)</a>` : ''}
+           ${b.plan_type !== 'sponsored' ? `<a href="https://payments.cashfree.com/forms/townup-sponsored-2999" target="_blank" class="btn btn-primary" style="background:#D97706;">⚡ Upgrade to Sponsored (#1 Top Rank — ₹2,999/mo)</a>` : ''}
+         `}
             <button class="btn btn-primary" onclick="toggleBranchAppts('appts-box-${b.id}')">📅 Appointments (${branchAppts.length})</button>
             <button class="btn btn-outline" onclick="openEditModal(${idx})">✏️ Edit Details</button>
             <button class="btn btn-outline" onclick="openStaffModal(${idx})">👥 Specialists / Team</button>
